@@ -60,7 +60,7 @@ export default function Home() {
               <div className="tea-card__body">
                 <span className="tea-card__type">01 / Everyday favourite</span>
                 <h3>Black tea</h3>
-                <p>A classic Ceylon cup to enjoy at home or share around the table.</p>
+                <p>Rich Ceylon Black Tea with a smooth taste and refreshing aroma, perfect for everyday enjoyment.</p>
                 <a className="text-link" href="#contact">Ask about this tea <span aria-hidden="true">↗</span></a>
               </div>
             </article>
@@ -69,7 +69,7 @@ export default function Home() {
               <div className="tea-card__body">
                 <span className="tea-card__type">02 / A lighter pour</span>
                 <h3>Green tea</h3>
-                <p>Explore a gentler expression of tea, with a fresh and clean character.</p>
+                <p>Fresh and delicate Green Tea with a clean taste, perfect for a refreshing tea experience.</p>
                 <a className="text-link" href="#contact">Ask about this tea <span aria-hidden="true">↗</span></a>
               </div>
             </article>
@@ -78,7 +78,7 @@ export default function Home() {
               <div className="tea-card__body">
                 <span className="tea-card__type">03 / For your business</span>
                 <h3>Wholesale tea</h3>
-                <p>Tell us what you need and our team can help with a tailored quotation.</p>
+                <p>Quality Ceylon Tea for wholesale needs, with flexible options to suit your requirements.</p>
                 <a className="text-link" href="#wholesale">Explore wholesale <span aria-hidden="true">↗</span></a>
               </div>
             </article>
