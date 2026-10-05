@@ -104,7 +104,8 @@ export default function Home() {
         </div>
         <div className="contact__copy">
           <p>We’d be glad to hear from tea drinkers, retailers, and wholesale buyers. Send us your enquiry and tell us what you’re looking for.</p>
-          <p className="contact__location">Yakkalamulla Tea Factory<br />Yakkalamulla, Sri Lanka</p>
+          <p className="contact__location">Yakkalamulla Tea Factory<br />Yakkalamulla, Sri Lanka <br />Phone: 077-8439478</p>
+    
         </div>
       </section>
     </main>
