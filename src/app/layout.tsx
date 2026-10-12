@@ -33,9 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </a>
 
             <nav className="desktop-nav" aria-label="Main navigation">
-              <a href="#teas">Our teas</a>
-              <a href="#story">Our story</a>
-              <a href="#wholesale">Wholesale</a>
+              <a href="#teas"> <b>Our teas</b> </a>
+              <a href="#story"> <b>Our story</b> </a>
+              <a href="#wholesale"> <b>Wholesale </b> </a>
             </nav>
 
             <a className="header-cta" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
