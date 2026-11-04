@@ -1,0 +1,273 @@
+
+.our-teas-page {
+  background: #faf9f5;
+  color: #263d2d;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+.teas-hero {
+  min-height: 380px;
+  padding: 80px 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(15, 39, 27, .85), rgba(15, 39, 27, .25)),
+    url("https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=1600")
+    center/cover;
+}
+
+.teas-hero p {
+  letter-spacing: 3px;
+  font-size: 12px;
+}
+
+.teas-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(42px, 6vw, 70px);
+  margin: 15px 0;
+}
+
+.teas-hero span {
+  font-size: 16px;
+}
+
+.teas-intro {
+  text-align: center;
+  max-width: 650px;
+  margin: 70px auto 35px;
+  padding: 0 20px;
+}
+
+.teas-label {
+  color: #a1844d;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.teas-intro h2,
+.tea-cart h2 {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  margin: 12px 0;
+}
+
+.teas-intro > p:last-child {
+  color: #777;
+  line-height: 1.8;
+}
+
+.tea-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px;
+}
+
+.tea-filters button {
+  border: 1px solid #d4d9cf;
+  background: transparent;
+  color: #294b36;
+  padding: 11px 19px;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+.tea-filters button.selected {
+  background: #294b36;
+  color: white;
+}
+
+.tea-products {
+  max-width: 1200px;
+  margin: 30px auto 80px;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.tea-product-card {
+  background: white;
+  border: 1px solid #e8e7df;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: .3s;
+}
+
+.tea-product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0,0,0,.09);
+}
+
+.tea-product-image {
+  height: 220px;
+  position: relative;
+}
+
+.tea-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tea-product-image span {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  background: #f2ead8;
+  color: #294b36;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.tea-product-details {
+  padding: 22px;
+}
+
+.tea-rating {
+  color: #b18a3c;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.tea-product-details h3 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.tea-product-details > p {
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 72px;
+}
+
+.tea-product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #eee;
+}
+
+.tea-product-bottom strong,
+.tea-product-bottom small {
+  display: block;
+}
+
+.tea-product-bottom strong {
+  font-size: 14px;
+}
+
+.tea-product-bottom small {
+  color: #888;
+  margin-top: 5px;
+}
+
+.tea-product-bottom button {
+  background: #294b36;
+  color: white;
+  border: none;
+  padding: 11px 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tea-product-bottom button:hover {
+  background: #a1844d;
+}
+
+.tea-cart {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 35px;
+  background: #f0f0e8;
+  border-radius: 8px;
+}
+
+.tea-cart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tea-cart-heading > span {
+  background: #294b36;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-size: 13px;
+}
+
+.empty-cart {
+  color: #777;
+  padding: 20px 0;
+}
+
+.tea-cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 0;
+  border-bottom: 1px solid #d8d9d0;
+  gap: 15px;
+}
+
+.tea-cart-item strong,
+.tea-cart-item small {
+  display: block;
+}
+
+.tea-cart-item small {
+  color: #777;
+  margin-top: 7px;
+}
+
+.tea-cart-item button {
+  background: transparent;
+  border: 1px solid #aaa;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+.tea-cart-note {
+  color: #777;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+@media (max-width: 850px) {
+  .tea-products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .tea-products {
+    grid-template-columns: 1fr;
+  }
+
+  .teas-hero {
+    min-height: 300px;
+  }
+
+  .tea-cart {
+    margin: 0 15px;
+    padding: 22px;
+  }
+
+  .tea-cart-heading {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+}

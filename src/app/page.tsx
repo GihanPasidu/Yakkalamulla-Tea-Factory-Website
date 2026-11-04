@@ -11,7 +11,7 @@ export default function Home() {
             Discover Ceylon tea and the people and place behind every harvest.
           </p>
           <div className="hero__actions">
-            <a className="button button--light" href="#teas">Explore our teas <span aria-hidden="true">↘</span></a>
+            <a className="button button--light" href="/our-teas">Explore our teas <span aria-hidden="true">↘</span></a>
             <a className="text-link text-link--light" href="#wholesale">For wholesale buyers <span aria-hidden="true">↗</span></a>
           </div>
         </div>

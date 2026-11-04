@@ -1,4 +1,7 @@
+
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -18,52 +21,104 @@ export const metadata: Metadata = {
     "Discover Yakkalamulla Tea Factory, explore our Ceylon tea range, and connect with us for wholesale enquiries.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+type RootLayoutProps = {
+  children: ReactNode;
+};
+
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
       <body>
+        {/* Header */}
         <header className="site-header">
           <div className="site-header__inner">
-            <a className="brand" href="#home" aria-label="Yakkalamulla Tea Factory home">
-              <span className="brand__seal" aria-hidden="true">Y</span>
+
+            {/* Brand Logo */}
+            <Link
+              className="brand"
+              href="/"
+              aria-label="Yakkalamulla Tea Factory home"
+            >
+              <span className="brand__seal" aria-hidden="true">
+                Y
+              </span>
+
               <span className="brand__name">
                 <span>Yakkalamulla</span>
                 <span>Tea Factory</span>
               </span>
-            </a>
+            </Link>
 
+            {/* Desktop Navigation */}
             <nav className="desktop-nav" aria-label="Main navigation">
-              <a href="#teas"> <b>Our teas</b> </a>
-              <a href="#story"> <b>Our story</b> </a>
-              <a href="#wholesale"> <b>Wholesale </b> </a>
+              <Link href="/our-teas">
+                <b>Our teas</b>
+              </Link>
+
+              <Link href="/#story">
+                <b>Our story</b>
+              </Link>
+
+              <Link href="/#wholesale">
+                <b>Wholesale</b>
+              </Link>
             </nav>
 
-            <a className="header-cta" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+            {/* Contact Button */}
+            <Link className="header-cta" href="/#contact">
+              Get in touch <span aria-hidden="true">↗</span>
+            </Link>
 
+            {/* Mobile Navigation */}
             <details className="mobile-nav">
               <summary>Menu</summary>
+
               <nav aria-label="Mobile navigation">
-                <a href="#teas">Our teas</a>
-                <a href="#story">Our story</a>
-                <a href="#wholesale">Wholesale</a>
-                <a href="#contact">Get in touch</a>
+                <Link href="/our-teas">Our teas</Link>
+                <Link href="/#story">Our story</Link>
+                <Link href="/#wholesale">Wholesale</Link>
+                <Link href="/#contact">Get in touch</Link>
               </nav>
             </details>
+
           </div>
         </header>
 
-        {children}
+        {/* Main Page Content */}
+        <main>
+          {children}
+        </main>
 
+        {/* Footer */}
         <footer className="site-footer">
-          <a className="brand brand--footer" href="#home" aria-label="Yakkalamulla Tea Factory home">
-            <span className="brand__seal" aria-hidden="true">Y</span>
+
+          {/* Footer Logo */}
+          <Link
+            className="brand brand--footer"
+            href="/"
+            aria-label="Yakkalamulla Tea Factory home"
+          >
+            <span className="brand__seal" aria-hidden="true">
+              Y
+            </span>
+
             <span className="brand__name">
               <span>Yakkalamulla</span>
               <span>Tea Factory</span>
             </span>
-          </a>
-          <span className="footer-location">Yakkalamulla, Sri Lanka</span>
-          <span className="footer-copyright">© 2026 Yakkalamulla Tea Factory</span>
+          </Link>
+
+          <span className="footer-location">
+            Yakkalamulla, Sri Lanka
+          </span>
+
+          <span className="footer-copyright">
+            © 2026 Yakkalamulla Tea Factory
+          </span>
+
         </footer>
       </body>
     </html>
