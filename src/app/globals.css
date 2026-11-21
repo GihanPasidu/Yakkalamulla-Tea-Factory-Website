@@ -68,15 +68,11 @@ summary:focus-visible {
 }
 
 .brand__seal {
-  width: 40px;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--pine);
-  border-radius: 50%;
-  color: var(--pine);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 21px;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand__name {
@@ -538,8 +534,8 @@ h3 {
 }
 
 .brand--footer .brand__seal {
-  width: 34px;
-  font-size: 18px;
+  width: 44px;
+  height: 44px;
 }
 
 .footer-location,
@@ -641,8 +637,8 @@ h3 {
   }
 
   .brand__seal {
-    width: 35px;
-    font-size: 18px;
+    width: 43px;
+    height: 43px;
   }
 
   .brand__name {

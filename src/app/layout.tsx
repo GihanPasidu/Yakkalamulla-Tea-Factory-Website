@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -19,6 +20,9 @@ export const metadata: Metadata = {
   title: "Yakkalamulla Tea Factory | Ceylon Tea",
   description:
     "Discover Yakkalamulla Tea Factory, explore our Ceylon tea range, and connect with us for wholesale enquiries.",
+  icons: {
+    icon: "/yakkalamulla-tea-mark.png",
+  },
 };
 
 type RootLayoutProps = {
@@ -42,9 +46,14 @@ export default function RootLayout({ children }: RootLayoutProps) {
               href="/"
               aria-label="Yakkalamulla Tea Factory home"
             >
-              <span className="brand__seal" aria-hidden="true">
-                Y
-              </span>
+              <Image
+                className="brand__seal"
+                src="/yakkalamulla-tea-mark.png"
+                alt=""
+                width={52}
+                height={52}
+                priority
+              />
 
               <span className="brand__name">
                 <span>Yakkalamulla</span>
@@ -101,9 +110,13 @@ export default function RootLayout({ children }: RootLayoutProps) {
             href="/"
             aria-label="Yakkalamulla Tea Factory home"
           >
-            <span className="brand__seal" aria-hidden="true">
-              Y
-            </span>
+            <Image
+              className="brand__seal"
+              src="/yakkalamulla-tea-mark.png"
+              alt=""
+              width={44}
+              height={44}
+            />
 
             <span className="brand__name">
               <span>Yakkalamulla</span>
