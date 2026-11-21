@@ -1,0 +1,228 @@
+.wholesale-page {
+  background: var(--paper-light);
+}
+
+.wholesale-hero {
+  min-height: 540px;
+  display: grid;
+  grid-template-columns: 1fr .88fr;
+  background: var(--pine);
+  color: var(--paper-light);
+}
+
+.wholesale-hero__content {
+  width: min(100% - 72px, 620px);
+  justify-self: end;
+  align-self: center;
+  padding: 85px 64px 85px 0;
+}
+
+.wholesale-hero h1 {
+  margin-bottom: 23px;
+  font-size: clamp(52px, 6vw, 78px);
+  line-height: .99;
+}
+
+.wholesale-hero__content > p:not(.eyebrow) {
+  max-width: 430px;
+  margin-bottom: 30px;
+  color: rgba(251, 249, 243, .78);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.wholesale-hero__image {
+  min-height: 100%;
+  background: #53654b url("https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=1400&q=88") center / cover;
+}
+
+.wholesale-offer {
+  display: grid;
+  grid-template-columns: 1fr .8fr;
+  gap: 80px;
+  padding-top: 112px;
+  padding-bottom: 118px;
+}
+
+.wholesale-offer h2,
+.wholesale-enquiry h2,
+.wholesale-contact h2 {
+  margin-bottom: 0;
+  color: var(--pine);
+  font-size: clamp(42px, 5vw, 64px);
+  line-height: 1.06;
+}
+
+.wholesale-offer__copy {
+  align-self: end;
+  max-width: 480px;
+}
+
+.wholesale-offer__copy p {
+  margin-bottom: 27px;
+  color: #555d51;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.wholesale-enquiry {
+  padding: 98px 0 110px;
+  background: #eae6db;
+}
+
+.wholesale-enquiry h2 {
+  margin-bottom: 48px;
+}
+
+.wholesale-enquiry__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.wholesale-enquiry__steps article {
+  border-top: 1px solid rgba(24, 37, 28, .23);
+  padding-top: 17px;
+}
+
+.wholesale-enquiry__steps article > span {
+  color: var(--rust);
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+.wholesale-enquiry__steps h3 {
+  margin: 25px 0 10px;
+  color: var(--pine);
+  font-size: 26px;
+}
+
+.wholesale-enquiry__steps p {
+  max-width: 340px;
+  margin: 0;
+  color: #5f655b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.wholesale-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding-top: 100px;
+  padding-bottom: 102px;
+}
+
+.wholesale-contact h2 {
+  margin-bottom: 14px;
+}
+
+.wholesale-contact > div:first-child > p:last-child {
+  max-width: 440px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.wholesale-contact__actions {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.wholesale-contact__actions .button--light {
+  background: var(--pine);
+  color: var(--paper-light);
+}
+
+.wholesale-contact__actions .button--light:hover {
+  background: #235541;
+}
+
+.wholesale-contact__phone {
+  border-bottom: 1px solid var(--pine);
+  padding-bottom: 4px;
+  color: var(--pine);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.wholesale-next {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 23px;
+  padding-bottom: 30px;
+}
+
+@media (max-width: 860px) {
+  .wholesale-hero__content {
+    width: calc(100% - 48px);
+    padding-right: 36px;
+  }
+
+  .wholesale-offer {
+    gap: 42px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wholesale-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .wholesale-hero__content {
+    width: calc(100% - 44px);
+    justify-self: center;
+    padding: 76px 0 56px;
+  }
+
+  .wholesale-hero h1 {
+    font-size: clamp(49px, 13vw, 70px);
+  }
+
+  .wholesale-hero__image {
+    min-height: 280px;
+  }
+
+  .wholesale-offer {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding-top: 74px;
+    padding-bottom: 80px;
+  }
+
+  .wholesale-offer h2,
+  .wholesale-enquiry h2,
+  .wholesale-contact h2 {
+    font-size: 46px;
+  }
+
+  .wholesale-enquiry {
+    padding: 74px 0 82px;
+  }
+
+  .wholesale-enquiry h2 {
+    margin-bottom: 34px;
+  }
+
+  .wholesale-enquiry__steps {
+    grid-template-columns: 1fr;
+    gap: 27px;
+  }
+
+  .wholesale-enquiry__steps h3 {
+    margin-top: 17px;
+  }
+
+  .wholesale-contact {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 74px;
+    padding-bottom: 78px;
+  }
+}

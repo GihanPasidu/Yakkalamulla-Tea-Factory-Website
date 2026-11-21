@@ -58,11 +58,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
                 <b>Our teas</b>
               </Link>
 
-              <Link href="/#story">
+              <Link href="/our-story">
                 <b>Our story</b>
               </Link>
 
-              <Link href="/#wholesale">
+              <Link href="/wholesale">
                 <b>Wholesale</b>
               </Link>
             </nav>
@@ -78,8 +78,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
               <nav aria-label="Mobile navigation">
                 <Link href="/our-teas">Our teas</Link>
-                <Link href="/#story">Our story</Link>
-                <Link href="/#wholesale">Wholesale</Link>
+                <Link href="/our-story">Our story</Link>
+                <Link href="/wholesale">Wholesale</Link>
                 <Link href="/#contact">Get in touch</Link>
               </nav>
             </details>

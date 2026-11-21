@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main id="home">
@@ -12,7 +14,7 @@ export default function Home() {
           </p>
           <div className="hero__actions">
             <a className="button button--light" href="/our-teas">Explore our teas <span aria-hidden="true">↘</span></a>
-            <a className="text-link text-link--light" href="#wholesale">For wholesale buyers <span aria-hidden="true">↗</span></a>
+            <Link className="text-link text-link--light" href="/wholesale">For wholesale buyers <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
         <p className="hero__caption">A tea story rooted in Yakkalamulla</p>
@@ -37,7 +39,7 @@ export default function Home() {
           <p>
             Yakkalamulla Tea Factory brings the character of Sri Lankan tea to a new generation of tea drinkers. Learn about our factory, explore the range, and find the right way to work with us.
           </p>
-          <a className="text-link" href="#contact">Get to know us <span aria-hidden="true">↗</span></a>
+          <Link className="text-link" href="/our-story">Get to know us <span aria-hidden="true">↗</span></Link>
         </div>
         <span className="story__number" aria-hidden="true">01</span>
       </section>
@@ -79,7 +81,7 @@ export default function Home() {
                 <span className="tea-card__type">03 / For your business</span>
                 <h3>Wholesale tea</h3>
                 <p>Quality Ceylon Tea for wholesale needs, with flexible options to suit your requirements.</p>
-                <a className="text-link" href="#wholesale">Explore wholesale <span aria-hidden="true">↗</span></a>
+                <Link className="text-link" href="/wholesale">Explore wholesale <span aria-hidden="true">↗</span></Link>
               </div>
             </article>
           </div>
@@ -92,7 +94,7 @@ export default function Home() {
           <p className="eyebrow eyebrow--light">For shops, teams and tea makers</p>
           <h2>Let’s make room<br />for good tea.</h2>
           <p>Share your requirements with us and start a conversation about wholesale supply.</p>
-          <a className="button button--gold" href="#contact">Start a wholesale enquiry <span aria-hidden="true">↗</span></a>
+          <Link className="button button--gold" href="/wholesale">Start a wholesale enquiry <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="wholesale__image" role="img" aria-label="Tea being prepared for a wholesale customer" />
       </section>
