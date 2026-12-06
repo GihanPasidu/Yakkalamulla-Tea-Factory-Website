@@ -11,6 +11,90 @@ function formatPrice(value) {
   return value == null ? "Request a quote" : `LKR ${Number(value).toLocaleString("en-LK")}`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems }) {
+  const rows = cartProducts.map((product) => `
+    <tr>
+      <td>${escapeHtml(product.name)}</td>
+      <td>${escapeHtml(product.weight || "On request")}</td>
+      <td class="number">${product.quantity}</td>
+      <td class="number">${escapeHtml(formatPrice(product.price))}</td>
+      <td class="number">${product.price == null ? "Quote required" : escapeHtml(formatPrice(Number(product.price) * product.quantity))}</td>
+    </tr>`).join("");
+  const notes = contact.notes.trim()
+    ? `<section class="notes"><h2>Notes and requirements</h2><p>${escapeHtml(contact.notes).replace(/\r?\n/g, "<br>")}</p></section>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product inquiry | Yakkalamulla Tea Factory</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #18251c; font: 11px/1.55 Arial, Helvetica, sans-serif; }
+    .brand { margin: 0 0 9px; color: #9b4b32; font-size: 9px; font-weight: 700; letter-spacing: 1.7px; text-transform: uppercase; }
+    h1 { margin: 0 0 5px; color: #163a2e; font: 30px/1.15 Georgia, "Times New Roman", serif; }
+    .date { margin: 0; color: #6f7168; font-size: 10px; }
+    header { margin-bottom: 20px; border-bottom: 2px solid #163a2e; padding-bottom: 15px; }
+    .customer { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 24px; margin: 0 0 22px; }
+    .customer p { margin: 0; overflow-wrap: anywhere; }
+    .customer strong { color: #163a2e; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+    col:nth-child(1) { width: 34%; } col:nth-child(2) { width: 16%; }
+    col:nth-child(3) { width: 12%; } col:nth-child(4) { width: 18%; }
+    col:nth-child(5) { width: 20%; }
+    thead { display: table-header-group; }
+    th, td { border: 1px solid #c9cfc8; padding: 8px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #eae6db; color: #163a2e; font-size: 9px; font-weight: 700; }
+    .number { text-align: right; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    .total { margin-top: 14px; color: #163a2e; font-size: 12px; font-weight: 700; text-align: right; break-inside: avoid; }
+    .quote-note { margin: 4px 0 0; color: #6f7168; font-size: 10px; font-weight: 400; }
+    .notes { margin-top: 25px; break-inside: avoid; }
+    .notes h2 { margin: 0 0 5px; color: #163a2e; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
+    .notes p { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+    footer { margin-top: 32px; border-top: 1px solid #c9cfc8; padding-top: 9px; color: #6f7168; font-size: 9px; }
+    @media print { th { print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="brand">Yakkalamulla Tea Factory</p>
+    <h1>Product inquiry</h1>
+    <p class="date">Prepared ${escapeHtml(generatedAt)}</p>
+  </header>
+  <section class="customer" aria-label="Customer details">
+    <p><strong>Customer</strong><br>${escapeHtml(contact.name.trim())}</p>
+    ${contact.email.trim() ? `<p><strong>Email</strong><br>${escapeHtml(contact.email.trim())}</p>` : ""}
+    ${contact.phone.trim() ? `<p><strong>Phone</strong><br>${escapeHtml(contact.phone.trim())}</p>` : ""}
+  </section>
+  <table>
+    <colgroup><col><col><col><col><col></colgroup>
+    <thead><tr><th>Product</th><th>Pack size</th><th class="number">Qty</th><th class="number">Unit price</th><th class="number">Line total</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="total">
+    <div>Priced products subtotal: ${escapeHtml(pricedTotalLabel)}</div>
+    ${quoteItems > 0 ? `<p class="quote-note">${quoteItems} product${quoteItems === 1 ? "" : "s"} require a separate price quote.</p>` : ""}
+  </div>
+  ${notes}
+  <footer>Yakkalamulla, Sri Lanka&nbsp;&nbsp;·&nbsp;&nbsp;077 843 9478</footer>
+</body>
+</html>`;
+}
+
 export default function WholesaleShop() {
   const [products, setProducts] = useState([]);
   const [productsState, setProductsState] = useState("loading");
@@ -18,7 +102,6 @@ export default function WholesaleShop() {
   const [cartReady, setCartReady] = useState(false);
   const [contact, setContact] = useState({ name: "", email: "", phone: "", notes: "" });
   const [formError, setFormError] = useState("");
-  const [generatedAt, setGeneratedAt] = useState("");
 
   useEffect(() => {
     return onSnapshot(
@@ -50,12 +133,6 @@ export default function WholesaleShop() {
     if (!cartReady) return;
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems, cartReady]);
-
-  useEffect(() => {
-    if (!generatedAt) return;
-    window.print();
-    setGeneratedAt("");
-  }, [generatedAt]);
 
   const cartProducts = useMemo(
     () => cartItems
@@ -112,7 +189,21 @@ export default function WholesaleShop() {
     }
 
     setFormError("");
-    setGeneratedAt(new Date().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" }));
+    const printWindow = window.open("", "_blank", "popup,width=920,height=760");
+    if (!printWindow) {
+      setFormError("Your browser blocked the PDF window. Allow pop-ups for this site, then try again.");
+      return;
+    }
+
+    const generatedAt = new Date().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" });
+    printWindow.document.open();
+    printWindow.document.write(createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems }));
+    printWindow.document.close();
+    printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+    printWindow.setTimeout(() => {
+      printWindow.focus();
+      printWindow.print();
+    }, 250);
   }
 
   return (
@@ -266,40 +357,6 @@ export default function WholesaleShop() {
         <Link className="text-link" href="/our-story">Our story <span aria-hidden="true">↗</span></Link>
       </nav>
 
-      <section className="wholesale-print-sheet" aria-hidden="true">
-        <header className="wholesale-print-header">
-          <p>YAKKALAMULLA TEA FACTORY</p>
-          <h1>Product inquiry</h1>
-          <span>Generated {generatedAt}</span>
-        </header>
-        <div className="wholesale-print-customer">
-          <p><strong>Customer:</strong> {contact.name}</p>
-          {contact.email && <p><strong>Email:</strong> {contact.email}</p>}
-          {contact.phone && <p><strong>Phone:</strong> {contact.phone}</p>}
-          {contact.notes && <p className="wholesale-print-notes"><strong>Notes:</strong><br />{contact.notes}</p>}
-        </div>
-        <table>
-          <thead>
-            <tr><th>Product</th><th>Pack size</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr>
-          </thead>
-          <tbody>
-            {cartProducts.map((product) => (
-              <tr key={product.id}>
-                <td>{product.name}</td>
-                <td>{product.weight || "On request"}</td>
-                <td>{product.quantity}</td>
-                <td>{formatPrice(product.price)}</td>
-                <td>{product.price == null ? "Quote required" : formatPrice(Number(product.price) * product.quantity)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="wholesale-print-total">
-          <strong>Priced products subtotal: {pricedTotalLabel}</strong>
-          {quoteItems > 0 && <p>Items marked “Request a quote” are not included in the subtotal.</p>}
-        </div>
-        <footer>Yakkalamulla, Sri Lanka · 077 843 9478</footer>
-      </section>
     </div>
   );
 }
