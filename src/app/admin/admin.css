@@ -1,5 +1,10 @@
+body:has(.admin-page) > .site-header,
+body:has(.admin-page) > .site-footer {
+  display: none;
+}
+
 .admin-page {
-  min-height: 75vh;
+  min-height: 100vh;
   padding: 64px 24px 100px;
   background: #f4f0e7;
   color: #18251c;
