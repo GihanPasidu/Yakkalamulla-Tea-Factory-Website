@@ -1,273 +1,498 @@
-
 .our-teas-page {
   background: #faf9f5;
   color: #263d2d;
   min-height: 100vh;
-  padding-bottom: 60px;
+  font-family: Arial, Helvetica, sans-serif;
 }
+
+/* HERO SECTION */
 
 .teas-hero {
-  min-height: 380px;
-  padding: 80px 8%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  color: white;
+  min-height: 430px;
   background:
-    linear-gradient(90deg, rgba(15, 39, 27, .85), rgba(15, 39, 27, .25)),
-    url("https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=1600")
-    center/cover;
+    linear-gradient(rgba(20, 38, 26, 0.55), rgba(20, 38, 26, 0.65)),
+    url("https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=1600")
+      center/cover no-repeat;
+  display: flex;
+  align-items: center;
 }
 
-.teas-hero p {
-  letter-spacing: 3px;
+.teas-hero-overlay {
+  width: 100%;
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  padding: 55px 8%;
+}
+
+.teas-hero-content {
+  max-width: 700px;
+  color: #fff;
+}
+
+.teas-home-link {
+  display: inline-block;
+  color: #fff;
+  text-decoration: none;
+  margin-bottom: 45px;
+  font-size: 14px;
+}
+
+.teas-home-link:hover {
+  color: #d5c69a;
+}
+
+.teas-label {
+  color: #a58a50;
   font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
 }
 
 .teas-hero h1 {
   font-family: Georgia, serif;
-  font-size: clamp(42px, 6vw, 70px);
-  margin: 15px 0;
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.15;
+  margin: 0 0 18px;
+  color: #fff;
 }
 
-.teas-hero span {
+.teas-hero-content > p:last-child {
   font-size: 16px;
+  line-height: 1.8;
+  max-width: 550px;
+  color: #f1eee6;
 }
+
+/* INTRO */
 
 .teas-intro {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 75px 22px 35px;
   text-align: center;
-  max-width: 650px;
-  margin: 70px auto 35px;
-  padding: 0 20px;
 }
 
-.teas-label {
-  color: #a1844d;
-  letter-spacing: 3px;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.teas-intro h2,
-.tea-cart h2 {
+.teas-intro h2 {
   font-family: Georgia, serif;
-  font-size: 36px;
-  margin: 12px 0;
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 0 0 18px;
+  color: #263d2d;
 }
 
 .teas-intro > p:last-child {
-  color: #777;
+  color: #687368;
+  font-size: 15px;
   line-height: 1.8;
 }
+
+/* SEARCH */
+
+.tea-search-section {
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 0 20px;
+}
+
+.tea-search-input {
+  width: 100%;
+  padding: 15px 20px;
+  border: 1px solid #d8d8cd;
+  border-radius: 30px;
+  background: #fff;
+  color: #263d2d;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.tea-search-input:focus {
+  border-color: #607b55;
+  box-shadow: 0 0 0 3px rgba(96, 123, 85, 0.12);
+}
+
+/* FILTERS */
 
 .tea-filters {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 20px;
+  padding: 10px 20px 35px;
 }
 
 .tea-filters button {
-  border: 1px solid #d4d9cf;
+  border: 1px solid #cbd2c5;
   background: transparent;
-  color: #294b36;
-  padding: 11px 19px;
-  border-radius: 30px;
+  color: #344b37;
+  padding: 10px 20px;
+  border-radius: 25px;
   cursor: pointer;
+  font-size: 13px;
+  transition: 0.25s ease;
 }
 
-.tea-filters button.selected {
-  background: #294b36;
-  color: white;
+.tea-filters button:hover,
+.tea-filters button.active {
+  background: #263d2d;
+  border-color: #263d2d;
+  color: #fff;
 }
+
+/* PRODUCT GRID */
 
 .tea-products {
-  max-width: 1200px;
-  margin: 30px auto 80px;
-  padding: 0 20px;
+  width: min(1180px, 90%);
+  margin: 0 auto;
+  padding: 10px 0 85px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 25px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
 
 .tea-product-card {
-  background: white;
+  background: #fff;
   border: 1px solid #e8e7df;
   border-radius: 8px;
   overflow: hidden;
-  transition: .3s;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .tea-product-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(0,0,0,.09);
+  box-shadow: 0 12px 30px rgba(38, 61, 45, 0.1);
 }
 
+/* PRODUCT IMAGES */
+
 .tea-product-image {
-  height: 220px;
+  width: 100%;
+  height: 235px;
   position: relative;
+  overflow: hidden;
+  background: #e9eee5;
 }
 
 .tea-product-image img {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.tea-product-card:hover .tea-product-image img {
+  transform: scale(1.06);
 }
 
 .tea-product-image span {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
-  background: #f2ead8;
-  color: #294b36;
-  padding: 7px 13px;
-  border-radius: 20px;
+  left: 15px;
+  bottom: 15px;
+  background: rgba(38, 61, 45, 0.9);
+  color: #fff;
   font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 20px;
 }
+
+/* PRODUCT DETAILS */
 
 .tea-product-details {
   padding: 22px;
 }
 
-.tea-rating {
-  color: #b18a3c;
-  font-size: 13px;
-  margin-bottom: 10px;
+.tea-product-category {
+  color: #a58a50;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  margin: 0 0 9px;
 }
 
 .tea-product-details h3 {
   font-family: Georgia, serif;
-  font-size: 21px;
-  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: #263d2d;
+  min-height: 54px;
+  margin: 0 0 10px;
 }
 
-.tea-product-details > p {
-  color: #777;
-  font-size: 14px;
-  line-height: 1.7;
-  min-height: 72px;
+.tea-product-weight {
+  font-size: 13px;
+  color: #7b8279;
+  margin: 0 0 13px;
 }
 
-.tea-product-bottom {
+.tea-product-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  margin-top: 20px;
-  padding-top: 17px;
-  border-top: 1px solid #eee;
+  min-height: 28px;
 }
 
-.tea-product-bottom strong,
-.tea-product-bottom small {
-  display: block;
+.tea-product-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #263d2d;
+  margin: 0;
 }
 
-.tea-product-bottom strong {
+.tea-product-rating {
+  color: #b18b36;
   font-size: 14px;
+  font-weight: 700;
+  margin: 0;
 }
 
-.tea-product-bottom small {
-  color: #888;
-  margin-top: 5px;
-}
+/* BUTTONS */
 
-.tea-product-bottom button {
-  background: #294b36;
-  color: white;
-  border: none;
-  padding: 11px 13px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.tea-product-bottom button:hover {
-  background: #a1844d;
-}
-
-.tea-cart {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 35px;
-  background: #f0f0e8;
-  border-radius: 8px;
-}
-
-.tea-cart-heading {
+.tea-product-actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
 }
 
-.tea-cart-heading > span {
-  background: #294b36;
-  color: white;
-  padding: 10px 18px;
-  border-radius: 25px;
-  font-size: 13px;
+.tea-details-button,
+.tea-whatsapp-button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.tea-details-button {
+  background: transparent;
+  color: #263d2d;
+  border: 1px solid #263d2d;
+}
+
+.tea-details-button:hover {
+  background: #263d2d;
+  color: #fff;
+}
+
+.tea-whatsapp-button {
+  background: #263d2d;
+  color: #fff;
+  border: 1px solid #263d2d;
+}
+
+.tea-whatsapp-button:hover {
+  background: #3f6547;
+  border-color: #3f6547;
 }
 
 .empty-cart {
-  color: #777;
-  padding: 20px 0;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 50px 20px;
+  color: #687368;
 }
 
-.tea-cart-item {
+/* MODAL BACKGROUND */
+
+.tea-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 25, 18, 0.72);
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding: 17px 0;
-  border-bottom: 1px solid #d8d9d0;
-  gap: 15px;
+  padding: 20px;
+  overflow-y: auto;
 }
 
-.tea-cart-item strong,
-.tea-cart-item small {
-  display: block;
+/* MODAL */
+
+.tea-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #faf9f5;
+  color: #263d2d;
+  border-radius: 8px;
+  padding: 35px;
+  box-sizing: border-box;
 }
 
-.tea-cart-item small {
-  color: #777;
-  margin-top: 7px;
+.tea-modal h2 {
+  font-family: Georgia, serif;
+  font-size: 29px;
+  margin: 8px 0 15px;
 }
 
-.tea-cart-item button {
+.tea-modal > p {
+  line-height: 1.7;
+  color: #687368;
+}
+
+.tea-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: none;
   background: transparent;
-  border: 1px solid #aaa;
-  padding: 8px 13px;
+  color: #263d2d;
+  font-size: 30px;
   cursor: pointer;
 }
 
-.tea-cart-note {
-  color: #777;
-  font-size: 12px;
-  margin-top: 25px;
+.tea-modal-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin-bottom: 22px;
 }
 
-@media (max-width: 850px) {
+.tea-modal-inquiry {
+  display: block;
+  width: 100%;
+  margin-top: 22px;
+}
+
+/* INQUIRY FORM */
+
+.tea-inquiry-modal {
+  max-width: 560px;
+}
+
+.tea-inquiry-description {
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.tea-inquiry-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.tea-inquiry-modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #344b37;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tea-inquiry-modal input,
+.tea-inquiry-modal select,
+.tea-inquiry-modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #d8d8cd;
+  border-radius: 4px;
+  background: #fff;
+  color: #263d2d;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.tea-inquiry-modal input:focus,
+.tea-inquiry-modal select:focus,
+.tea-inquiry-modal textarea:focus {
+  border-color: #607b55;
+  box-shadow: 0 0 0 3px rgba(96, 123, 85, 0.1);
+}
+
+.tea-inquiry-modal input[readonly] {
+  background: #eeeee7;
+  color: #687368;
+}
+
+.tea-inquiry-modal textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.tea-send-inquiry {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 4px;
+  background: #263d2d;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.tea-send-inquiry:hover {
+  background: #3f6547;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
   .tea-products {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 600px) {
+  .teas-hero,
+  .teas-hero-overlay {
+    min-height: 350px;
+  }
+
+  .teas-hero-overlay {
+    padding: 35px 22px;
+  }
+
+  .teas-home-link {
+    margin-bottom: 35px;
+  }
+
+  .teas-intro {
+    padding: 55px 22px 25px;
+  }
+
   .tea-products {
+    width: 90%;
     grid-template-columns: 1fr;
+    gap: 22px;
   }
 
-  .teas-hero {
-    min-height: 300px;
+  .tea-product-image {
+    height: 230px;
   }
 
-  .tea-cart {
-    margin: 0 15px;
-    padding: 22px;
+  .tea-product-details h3 {
+    min-height: auto;
   }
 
-  .tea-cart-heading {
-    align-items: flex-start;
-    gap: 15px;
-    flex-direction: column;
+  .tea-modal {
+    padding: 28px 20px;
+  }
+
+  .tea-modal h2 {
+    font-size: 25px;
+  }
+
+  .tea-filters {
+    gap: 8px;
+  }
+
+  .tea-filters button {
+    padding: 9px 14px;
+    font-size: 12px;
   }
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -13,8 +12,10 @@ const products = [
     price: 1250,
     rating: 4.8,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=700",
-    description: "Rich Ceylon black tea with a smooth taste and refreshing aroma."
+    image:
+      "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=700",
+    description:
+      "A rich and refreshing Ceylon black tea with a beautiful aroma and smooth taste.",
   },
   {
     id: 2,
@@ -23,8 +24,10 @@ const products = [
     price: 1100,
     rating: 4.7,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=700",
-    description: "A strong and balanced black tea, perfect for everyday enjoyment."
+    image:
+      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=700",
+    description:
+      "A traditional Broken Orange Pekoe tea with a strong flavour and bright liquor.",
   },
   {
     id: 3,
@@ -33,8 +36,10 @@ const products = [
     price: 1500,
     rating: 4.9,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700",
-    description: "Delicate green tea with a light flavour and refreshing finish."
+    image:
+      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700",
+    description:
+      "A refreshing Ceylon green tea with a light taste and natural character.",
   },
   {
     id: 4,
@@ -43,18 +48,22 @@ const products = [
     price: 2800,
     rating: 4.9,
     weight: "100g",
-    image: "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=700",
-    description: "A special tea selection with a delicate character and elegant aroma."
+    image:
+      "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=700",
+    description:
+      "A premium specialty tea selected for its delicate character.",
   },
   {
     id: 5,
     name: "English Breakfast Tea",
-    category: "Special Tea",
+    category: "Black Tea",
     price: 1350,
     rating: 4.6,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=700",
-    description: "A full-bodied tea selection suitable for a satisfying morning cup."
+    image:
+      "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=700",
+    description:
+      "A full-bodied black tea suitable for a refreshing breakfast cup.",
   },
   {
     id: 6,
@@ -63,18 +72,22 @@ const products = [
     price: 1450,
     rating: 4.8,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
-    description: "A flavourful black tea with a pleasant aroma and distinctive character."
+    image:
+      "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
+    description:
+      "A flavourful Ceylon tea with a distinctive aroma and rich character.",
   },
   {
     id: 7,
     name: "Ceylon Tea Dust",
-    category: "Black Tea",
+    category: "Tea Dust",
     price: 850,
     rating: 4.5,
     weight: "250g",
-    image: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=700",
-    description: "A bold tea option that produces a rich colour and strong flavour."
+    image:
+      "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=700",
+    description:
+      "A strong and colourful tea suitable for everyday tea preparation.",
   },
   {
     id: 8,
@@ -83,168 +96,376 @@ const products = [
     price: null,
     rating: null,
     weight: "Bulk orders",
-    image: "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
-    description: "Tea supply options for retailers and distributors. Contact us for a quotation."
-  }
+    image:
+      "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
+    description:
+      "Contact us for wholesale tea selections and bulk quantity requirements.",
+  },
 ];
 
-export default function OurTeas() {
-  const [cart, setCart] = useState([]);
-  const [category, setCategory] = useState("All");
+export default function OurTeasPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [inquiryProduct, setInquiryProduct] = useState(null);
 
-  function addToCart(product) {
-    setCart((oldCart) => {
-      const existing = oldCart.find((item) => item.id === product.id);
-
-      if (existing) {
-        return oldCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [...oldCart, { ...product, quantity: 1 }];
-    });
-  }
-
-  function removeFromCart(id) {
-    setCart((oldCart) => oldCart.filter((item) => item.id !== id));
-  }
+  const [customerName, setCustomerName] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [weight, setWeight] = useState("250g");
+  const [additionalMessage, setAdditionalMessage] = useState("");
 
   const categories = [
     "All",
     "Black Tea",
     "Green Tea",
     "Special Tea",
-    "Wholesale"
+    "Tea Dust",
+    "Wholesale",
   ];
 
-  const filteredProducts = products.filter(
-    (product) => category === "All" || product.category === category
-  );
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      product.category.toLowerCase().includes(searchTerm.toLowerCase());
 
-  const totalItems = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+    const matchesCategory =
+      selectedCategory === "All" ||
+      product.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const openInquiry = (product) => {
+    setInquiryProduct(product);
+    setSelectedProduct(null);
+    setCustomerName("");
+    setQuantity("1");
+    setWeight(
+      product.category === "Wholesale" ? "Bulk order" : product.weight
+    );
+    setAdditionalMessage("");
+  };
+
+  const sendWhatsAppInquiry = (e) => {
+    e.preventDefault();
+
+    if (!customerName.trim()) {
+      alert("Please enter your name.");
+      return;
+    }
+
+    if (!quantity || Number(quantity) <= 0) {
+      alert("Please enter a valid quantity.");
+      return;
+    }
+
+    const message = `
+Hello Yakkalamulla Tea Factory,
+
+I would like to make a product inquiry.
+
+Customer Name: ${customerName}
+Product: ${inquiryProduct.name}
+Category: ${inquiryProduct.category}
+Quantity: ${quantity}
+Weight / Order Type: ${weight}
+
+Additional Message:
+${additionalMessage.trim() || "No additional message"}
+
+Please let me know the available Lot Number and product details.
+
+Thank you.
+`;
+
+    const whatsappURL =
+      `https://wa.me/94778439478?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappURL, "_blank", "noopener,noreferrer");
+    setInquiryProduct(null);
+  };
 
   return (
     <main className="our-teas-page">
 
-      {/* Hero Section */}
+      {/* HERO */}
       <section className="teas-hero">
-        <Link href="/" className="teas-home-link">
-          YAKKALAMULLA TEA FACTORY
-        </Link>
+        <div className="teas-hero-overlay">
+          <div className="teas-hero-content">
+            <Link href="/" className="teas-home-link">
+              ← Back to Home
+            </Link>
 
-        <h1>Discover Our Teas</h1>
-        <span>Explore the taste and quality of Ceylon tea.</span>
+            <p className="teas-label">OUR COLLECTION</p>
+            <h1>Discover Our Ceylon Teas</h1>
+
+            <p>
+              Explore the taste, aroma and quality of authentic
+              Ceylon tea from Yakkalamulla.
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Introduction */}
+      {/* INTRO */}
       <section className="teas-intro">
-        <p className="teas-label">OUR COLLECTION</p>
-        <h2>A Tea for Every Moment</h2>
+        <p className="teas-label">PURE CEYLON TEA</p>
+        <h2>Find Your Perfect Cup</h2>
+
         <p>
-          Discover our selection of Ceylon tea products.
-          Find your favourite tea and contact us for more details.
+          Discover our selection of Ceylon teas. Choose your
+          preferred product and send us an inquiry directly
+          through WhatsApp.
         </p>
       </section>
 
-      {/* Category Filters */}
+      {/* SEARCH */}
+      <section className="tea-search-section">
+        <input
+          type="search"
+          className="tea-search-input"
+          placeholder="Search tea products..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </section>
+
+      {/* FILTERS */}
       <section className="tea-filters">
-        {categories.map((item) => (
+        {categories.map((category) => (
           <button
-            key={item}
-            className={category === item ? "selected" : ""}
-            onClick={() => setCategory(item)}
+            key={category}
+            type="button"
+            className={
+              selectedCategory === category ? "active" : ""
+            }
+            onClick={() => setSelectedCategory(category)}
           >
-            {item}
+            {category}
           </button>
         ))}
       </section>
 
-      {/* Products */}
+      {/* PRODUCT GRID */}
       <section className="tea-products">
-        {filteredProducts.map((product) => (
-          <article className="tea-product-card" key={product.id}>
-
-            <div className="tea-product-image">
-              <img src={product.image} alt={product.name} />
-              <span>{product.category}</span>
-            </div>
-
-            <div className="tea-product-details">
-              <div className="tea-rating">
-                {product.rating
-                  ? `★ ${product.rating} / 5`
-                  : "Wholesale enquiry"}
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <article className="tea-product-card" key={product.id}>
+              <div className="tea-product-image">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  loading="lazy"
+                />
+                <span>{product.category}</span>
               </div>
 
-              <h3>{product.name}</h3>
+              <div className="tea-product-details">
+                <p className="tea-product-category">
+                  {product.category}
+                </p>
 
-              <p>{product.description}</p>
+                <h3>{product.name}</h3>
 
-              <div className="tea-product-bottom">
-                <div>
-                  <strong>
-                    {product.price
-                      ? `LKR ${product.price.toLocaleString()}`
-                      : "Request a quote"}
-                  </strong>
-                  <small>{product.weight}</small>
+                <p className="tea-product-weight">
+                  {product.weight}
+                </p>
+
+                <div className="tea-product-meta">
+                  {product.price !== null ? (
+                    <p className="tea-product-price">
+                      LKR {product.price.toLocaleString()}
+                    </p>
+                  ) : (
+                    <p className="tea-product-price">
+                      Contact for Price
+                    </p>
+                  )}
+
+                  {product.rating !== null && (
+                    <p className="tea-product-rating">
+                      ★ {product.rating}
+                    </p>
+                  )}
                 </div>
 
-                <button onClick={() => addToCart(product)}>
-                  Add to Cart +
-                </button>
+                <div className="tea-product-actions">
+                  <button
+                    type="button"
+                    className="tea-details-button"
+                    onClick={() => setSelectedProduct(product)}
+                  >
+                    View Details
+                  </button>
+
+                  <button
+                    type="button"
+                    className="tea-whatsapp-button"
+                    onClick={() => openInquiry(product)}
+                  >
+                    Send Inquiry
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      {/* Cart */}
-      <section className="tea-cart">
-        <div className="tea-cart-heading">
-          <div>
-            <p className="teas-label">YOUR SELECTION</p>
-            <h2>My Tea Cart</h2>
-          </div>
-
-          <span>{totalItems} Items</span>
-        </div>
-
-        {cart.length === 0 ? (
-          <p className="empty-cart">
-            Your cart is empty. Add your favourite tea products.
-          </p>
+            </article>
+          ))
         ) : (
-          <>
-            {cart.map((item) => (
-              <div className="tea-cart-item" key={item.id}>
-                <div>
-                  <strong>{item.name}</strong>
-                  <small>
-                    Quantity: {item.quantity} | {item.weight}
-                  </small>
-                </div>
-
-                <button onClick={() => removeFromCart(item.id)}>
-                  Remove
-                </button>
-              </div>
-            ))}
-          </>
+          <div className="empty-cart">
+            <h3>No Products Found</h3>
+            <p>Try searching for another tea product.</p>
+          </div>
         )}
-
-        <p className="tea-cart-note">
-          This cart is for product enquiries only.
-          Online purchases and payments are not available.
-        </p>
       </section>
 
+      {/* PRODUCT DETAILS MODAL */}
+      {selectedProduct && (
+        <div
+          className="tea-modal-overlay"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <div
+            className="tea-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="tea-modal-close"
+              onClick={() => setSelectedProduct(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <img
+              className="tea-modal-image"
+              src={selectedProduct.image}
+              alt={selectedProduct.name}
+            />
+
+            <p className="teas-label">
+              {selectedProduct.category}
+            </p>
+
+            <h2>{selectedProduct.name}</h2>
+            <p>{selectedProduct.description}</p>
+            <p>Weight: {selectedProduct.weight}</p>
+
+            {selectedProduct.price !== null && (
+              <p>
+                Price: LKR{" "}
+                {selectedProduct.price.toLocaleString()}
+              </p>
+            )}
+
+            <button
+              type="button"
+              className="tea-whatsapp-button tea-modal-inquiry"
+              onClick={() => openInquiry(selectedProduct)}
+            >
+              Send Inquiry
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* CUSTOMER INQUIRY MODAL */}
+      {inquiryProduct && (
+        <div
+          className="tea-modal-overlay"
+          onClick={() => setInquiryProduct(null)}
+        >
+          <div
+            className="tea-modal tea-inquiry-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="tea-modal-close"
+              onClick={() => setInquiryProduct(null)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <p className="teas-label">PRODUCT INQUIRY</p>
+            <h2>Send Your Inquiry</h2>
+
+            <p className="tea-inquiry-description">
+              Enter your details below. Our team will contact
+              you with available Lot Number information.
+            </p>
+
+            <form onSubmit={sendWhatsAppInquiry}>
+              <label>
+                Customer Name
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Enter your name"
+                  required
+                />
+              </label>
+
+              <label>
+                Selected Product
+                <input
+                  type="text"
+                  value={inquiryProduct.name}
+                  readOnly
+                />
+              </label>
+
+              <label>
+                Quantity
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  placeholder="Enter quantity"
+                  required
+                />
+              </label>
+
+              <label>
+                Weight / Order Type
+                <select
+                  value={weight}
+                  onChange={(e) => setWeight(e.target.value)}
+                  required
+                >
+                  <option value="100g">100g</option>
+                  <option value="250g">250g</option>
+                  <option value="500g">500g</option>
+                  <option value="1kg">1kg</option>
+                  <option value="Bulk order">Bulk order</option>
+                </select>
+              </label>
+
+              <label>
+                Additional Message
+                <textarea
+                  value={additionalMessage}
+                  onChange={(e) =>
+                    setAdditionalMessage(e.target.value)
+                  }
+                  placeholder="Enter any additional requirements..."
+                  rows={4}
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="tea-send-inquiry"
+              >
+                Send Inquiry via WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
