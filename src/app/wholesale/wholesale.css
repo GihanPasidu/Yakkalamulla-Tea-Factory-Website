@@ -562,27 +562,40 @@
 @media print {
   @page {
     size: A4;
-    margin: 16mm;
+    margin: 0;
   }
 
-  body * {
-    visibility: hidden !important;
+  body > .site-header,
+  body > .site-footer {
+    display: none !important;
   }
 
-  .wholesale-print-sheet,
-  .wholesale-print-sheet * {
-    visibility: visible !important;
+  body > main {
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .wholesale-print-sheet {
-    position: absolute;
-    top: 0;
-    left: 0;
+  body > main > .wholesale-page {
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body > main > .wholesale-page > :not(.wholesale-print-sheet) {
+    display: none !important;
+  }
+
+  body > main > .wholesale-page > .wholesale-print-sheet {
+    position: static !important;
     display: block !important;
     width: 100%;
+    margin: 0;
+    padding: 16mm 17mm;
     color: #18251c;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 11pt;
+    background: #fff;
   }
 
   .wholesale-print-header {
@@ -612,6 +625,8 @@
 
   .wholesale-print-customer {
     margin: 20px 0 24px;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .wholesale-print-customer p {
@@ -627,6 +642,16 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 9pt;
+    page-break-inside: auto;
+  }
+
+  .wholesale-print-sheet thead {
+    display: table-header-group;
+  }
+
+  .wholesale-print-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .wholesale-print-sheet th,
@@ -647,6 +672,8 @@
   .wholesale-print-total {
     margin-top: 18px;
     text-align: right;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .wholesale-print-total p {
@@ -660,5 +687,7 @@
     padding-top: 10px;
     color: #6f7168;
     font-size: 9pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
