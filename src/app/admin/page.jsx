@@ -20,6 +20,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { teaCategories, teaProductSeeds } from "@/lib/tea-products";
+import Link from "next/link";
 import "./admin.css";
 
 const emptyForm = {
@@ -292,9 +293,14 @@ export default function AdminDashboard() {
               Signed in as {user.email} · {isSuperAdmin ? "Super admin" : "Admin"}
             </p>
           </div>
-          <button className="admin-button admin-button--quiet" type="button" onClick={handleSignOut}>
-            Sign out
-          </button>
+          <div className="admin-header__actions">
+            <Link className="admin-button admin-button--quiet" href="/">
+              View website <span aria-hidden="true">↗</span>
+            </Link>
+            <button className="admin-button admin-button--quiet" type="button" onClick={handleSignOut}>
+              Sign out
+            </button>
+          </div>
         </header>
 
         {notice && <p className="admin-notice" role="status">{notice}</p>}
