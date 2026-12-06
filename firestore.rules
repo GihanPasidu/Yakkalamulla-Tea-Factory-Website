@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(roleName) {
+      return signedIn()
+        && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == roleName;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isSuperAdmin() {
+      return hasRole('superAdmin');
+    }
+
+    function canEditProducts() {
+      return isAdmin() || isSuperAdmin();
+    }
+
+    function validProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'price', 'rating', 'weight', 'image',
+          'description', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'price', 'rating', 'weight', 'image',
+          'description', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() > 0
+        && data.category is string
+        && (data.price == null || data.price is int || data.price is float)
+        && (data.rating == null || ((data.rating is int || data.rating is float) && data.rating >= 0 && data.rating <= 5))
+        && data.weight is string
+        && data.image is string
+        && data.description is string
+        && (data.sortOrder is int || data.sortOrder is float)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isSuperAdmin() && validProduct(request.resource.data);
+      allow update: if canEditProducts()
+        && validProduct(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isSuperAdmin();
+    }
+
+    // Staff roles are assigned by the project owner in the Firebase console.
+    // No signed-in user can grant themselves (or anyone else) a role here.
+    match /staff/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow create, update, delete: if false;
+    }
+  }
+}

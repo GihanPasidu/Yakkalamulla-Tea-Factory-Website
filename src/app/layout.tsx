@@ -128,6 +128,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
             Yakkalamulla, Sri Lanka
           </span>
 
+          <Link className="footer-admin-link" href="/admin">
+            Admin login
+          </Link>
+
           <span className="footer-copyright">
             © 2026 Yakkalamulla Tea Factory
           </span>

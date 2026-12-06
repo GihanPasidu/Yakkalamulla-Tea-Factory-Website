@@ -539,9 +539,19 @@ h3 {
 }
 
 .footer-location,
-.footer-copyright {
+.footer-copyright,
+.footer-admin-link {
   color: var(--muted);
   font-size: 11px;
+}
+
+.footer-admin-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-admin-link:hover {
+  color: var(--pine);
 }
 
 @keyframes hero-arrive {

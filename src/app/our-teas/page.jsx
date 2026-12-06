@@ -1,109 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { teaCategories } from "@/lib/tea-products";
 import "./our-teas.css";
 
-const products = [
-  {
-    id: 1,
-    name: "Premium Ceylon Black Tea",
-    category: "Black Tea",
-    price: 1250,
-    rating: 4.8,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=700",
-    description:
-      "A rich and refreshing Ceylon black tea with a beautiful aroma and smooth taste.",
-  },
-  {
-    id: 2,
-    name: "BOP Black Tea",
-    category: "Black Tea",
-    price: 1100,
-    rating: 4.7,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=700",
-    description:
-      "A traditional Broken Orange Pekoe tea with a strong flavour and bright liquor.",
-  },
-  {
-    id: 3,
-    name: "Premium Green Tea",
-    category: "Green Tea",
-    price: 1500,
-    rating: 4.9,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700",
-    description:
-      "A refreshing Ceylon green tea with a light taste and natural character.",
-  },
-  {
-    id: 4,
-    name: "Ceylon Silver Tips",
-    category: "Special Tea",
-    price: 2800,
-    rating: 4.9,
-    weight: "100g",
-    image:
-      "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=700",
-    description:
-      "A premium specialty tea selected for its delicate character.",
-  },
-  {
-    id: 5,
-    name: "English Breakfast Tea",
-    category: "Black Tea",
-    price: 1350,
-    rating: 4.6,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=700",
-    description:
-      "A full-bodied black tea suitable for a refreshing breakfast cup.",
-  },
-  {
-    id: 6,
-    name: "Ceylon FBOP Tea",
-    category: "Black Tea",
-    price: 1450,
-    rating: 4.8,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
-    description:
-      "A flavourful Ceylon tea with a distinctive aroma and rich character.",
-  },
-  {
-    id: 7,
-    name: "Ceylon Tea Dust",
-    category: "Tea Dust",
-    price: 850,
-    rating: 4.5,
-    weight: "250g",
-    image:
-      "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=700",
-    description:
-      "A strong and colourful tea suitable for everyday tea preparation.",
-  },
-  {
-    id: 8,
-    name: "Wholesale Tea Collection",
-    category: "Wholesale",
-    price: null,
-    rating: null,
-    weight: "Bulk orders",
-    image:
-      "https://images.unsplash.com/photo-1563911892437-1feda0179e1b?w=700",
-    description:
-      "Contact us for wholesale tea selections and bulk quantity requirements.",
-  },
-];
-
 export default function OurTeasPage() {
+  const [products, setProducts] = useState([]);
+  const [productsState, setProductsState] = useState("loading");
+
+  useEffect(() => {
+    return onSnapshot(
+      collection(db, "products"),
+      (snapshot) => {
+        const items = snapshot.docs
+          .map((productDoc) => ({ id: productDoc.id, ...productDoc.data() }))
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+        setProducts(items);
+        setProductsState("ready");
+      },
+      () => setProductsState("error"),
+    );
+  }, []);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -114,14 +34,7 @@ export default function OurTeasPage() {
   const [weight, setWeight] = useState("250g");
   const [additionalMessage, setAdditionalMessage] = useState("");
 
-  const categories = [
-    "All",
-    "Black Tea",
-    "Green Tea",
-    "Special Tea",
-    "Tea Dust",
-    "Wholesale",
-  ];
+  const categories = ["All", ...teaCategories];
 
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
@@ -248,7 +161,15 @@ Thank you.
 
       {/* PRODUCT GRID */}
       <section className="tea-products">
-        {filteredProducts.length > 0 ? (
+        {productsState === "loading" ? (
+          <div className="empty-cart" role="status">
+            Loading tea products…
+          </div>
+        ) : productsState === "error" ? (
+          <div className="empty-cart" role="alert">
+            Our tea products could not be loaded right now. Please try again later.
+          </div>
+        ) : filteredProducts.length > 0 ? (
           filteredProducts.map((product) => (
             <article className="tea-product-card" key={product.id}>
               <div className="tea-product-image">
