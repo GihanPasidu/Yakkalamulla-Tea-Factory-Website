@@ -44,7 +44,7 @@ function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotal
     @page { size: A4; margin: 16mm; }
     * { box-sizing: border-box; }
     body { margin: 0; color: #18251c; font: 11px/1.55 Arial, Helvetica, sans-serif; }
-    .brand { margin: 0 0 9px; color: #9b4b32; font-size: 9px; font-weight: 700; letter-spacing: 1.7px; text-transform: uppercase; }
+    .brand { margin: 0 0 9px; color: #9b4b32; font-size: 9px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
     h1 { margin: 0 0 5px; color: #163a2e; font: 30px/1.15 Georgia, "Times New Roman", serif; }
     .date { margin: 0; color: #6f7168; font-size: 10px; }
     header { margin-bottom: 20px; border-bottom: 2px solid #163a2e; padding-bottom: 15px; }
@@ -199,6 +199,11 @@ export default function WholesaleShop() {
     printWindow.document.open();
     printWindow.document.write(createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems }));
     printWindow.document.close();
+    try {
+      printWindow.history.replaceState(null, "", `${window.location.origin}/wholesale#inquiry-pdf`);
+    } catch {
+      // Keep the print window working if a browser prevents its URL from being updated.
+    }
     printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
     printWindow.setTimeout(() => {
       printWindow.focus();
