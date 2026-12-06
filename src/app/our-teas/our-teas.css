@@ -87,6 +87,17 @@
   line-height: 1.8;
 }
 
+.teas-wholesale-link {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 10px;
+  border-bottom: 1px solid #263d2d;
+  padding-bottom: 5px;
+  color: #263d2d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* SEARCH */
 
 .tea-search-section {
@@ -279,8 +290,7 @@
   margin-top: 20px;
 }
 
-.tea-details-button,
-.tea-whatsapp-button {
+.tea-details-button {
   flex: 1;
   min-height: 42px;
   border-radius: 4px;
@@ -300,17 +310,6 @@
 .tea-details-button:hover {
   background: #263d2d;
   color: #fff;
-}
-
-.tea-whatsapp-button {
-  background: #263d2d;
-  color: #fff;
-  border: 1px solid #263d2d;
-}
-
-.tea-whatsapp-button:hover {
-  background: #3f6547;
-  border-color: #3f6547;
 }
 
 .empty-cart {
@@ -377,87 +376,6 @@
   object-fit: cover;
   border-radius: 5px;
   margin-bottom: 22px;
-}
-
-.tea-modal-inquiry {
-  display: block;
-  width: 100%;
-  margin-top: 22px;
-}
-
-/* INQUIRY FORM */
-
-.tea-inquiry-modal {
-  max-width: 560px;
-}
-
-.tea-inquiry-description {
-  font-size: 14px;
-  margin-bottom: 22px;
-}
-
-.tea-inquiry-modal form {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
-}
-
-.tea-inquiry-modal label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: #344b37;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.tea-inquiry-modal input,
-.tea-inquiry-modal select,
-.tea-inquiry-modal textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px 14px;
-  border: 1px solid #d8d8cd;
-  border-radius: 4px;
-  background: #fff;
-  color: #263d2d;
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.tea-inquiry-modal input:focus,
-.tea-inquiry-modal select:focus,
-.tea-inquiry-modal textarea:focus {
-  border-color: #607b55;
-  box-shadow: 0 0 0 3px rgba(96, 123, 85, 0.1);
-}
-
-.tea-inquiry-modal input[readonly] {
-  background: #eeeee7;
-  color: #687368;
-}
-
-.tea-inquiry-modal textarea {
-  resize: vertical;
-  min-height: 100px;
-}
-
-.tea-send-inquiry {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 4px;
-  background: #263d2d;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: 0.25s ease;
-}
-
-.tea-send-inquiry:hover {
-  background: #3f6547;
 }
 
 /* RESPONSIVE */
