@@ -183,7 +183,7 @@
 
 @media (max-width: 640px) {
   .story-hero {
-    min-height: min(720px, calc(100svh - 74px));
+    min-height: max(520px, min(720px, calc(100svh - 74px)));
   }
 
   .story-hero__image {
@@ -240,5 +240,36 @@
     gap: 28px;
     padding-top: 72px;
     padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 420px) {
+  .story-hero__content {
+    width: calc(100% - 36px);
+    padding: 112px 0 132px;
+  }
+
+  .story-hero h1 {
+    font-size: clamp(42px, 12vw, 58px);
+  }
+
+  .story-hero__caption {
+    left: 18px;
+    right: 18px;
+    font-size: 10px;
+  }
+
+  .story-intro__image {
+    min-height: 270px;
+  }
+
+  .story-intro h2,
+  .story-values h2,
+  .story-next h2 {
+    font-size: clamp(36px, 10.5vw, 44px);
+  }
+
+  .story-values__grid p {
+    max-width: none;
   }
 }

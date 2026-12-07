@@ -329,6 +329,12 @@
   font-size: 12px;
 }
 
+.account-order__items li > span,
+.account-order__items li > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .account-order__items small {
   color: var(--muted);
 }
@@ -382,5 +388,48 @@
 
   .account-order {
     padding: 17px;
+  }
+
+  .account-text-link {
+    white-space: normal;
+  }
+
+  .account-button {
+    min-height: 44px;
+  }
+
+  .account-form input,
+  .account-form textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .account-page {
+    padding: 34px 14px 54px;
+  }
+
+  .account-auth-card,
+  .account-profile {
+    padding: 20px 16px;
+  }
+
+  .account-order {
+    padding: 14px;
+  }
+
+  .account-order__items li,
+  .account-order__total {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .account-order__items li > span {
+    flex: 1 1 auto;
+  }
+
+  .account-order__items li > strong {
+    flex: 0 1 auto;
+    max-width: 42%;
   }
 }
