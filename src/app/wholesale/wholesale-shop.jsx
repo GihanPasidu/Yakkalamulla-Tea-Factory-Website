@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { addDoc, collection, doc, onSnapshot, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
 const CART_STORAGE_KEY = "yakkalamulla-wholesale-cart";
 
@@ -21,7 +22,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems }) {
+function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems, inquiryId }) {
   const rows = cartProducts.map((product) => `
     <tr>
       <td>${escapeHtml(product.name)}</td>
@@ -73,12 +74,13 @@ function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotal
   <header>
     <p class="brand">Yakkalamulla Tea Factory</p>
     <h1>Product inquiry</h1>
-    <p class="date">Prepared ${escapeHtml(generatedAt)}</p>
+    <p class="date">Inquiry ${escapeHtml(inquiryId)} · Prepared ${escapeHtml(generatedAt)}</p>
   </header>
   <section class="customer" aria-label="Customer details">
     <p><strong>Customer</strong><br>${escapeHtml(contact.name.trim())}</p>
     ${contact.email.trim() ? `<p><strong>Email</strong><br>${escapeHtml(contact.email.trim())}</p>` : ""}
     ${contact.phone.trim() ? `<p><strong>Phone</strong><br>${escapeHtml(contact.phone.trim())}</p>` : ""}
+    ${contact.address.trim() ? `<p><strong>Address</strong><br>${escapeHtml(contact.address.trim())}</p>` : ""}
   </section>
   <table>
     <colgroup><col><col><col><col><col></colgroup>
@@ -100,8 +102,41 @@ export default function WholesaleShop() {
   const [productsState, setProductsState] = useState("loading");
   const [cartItems, setCartItems] = useState([]);
   const [cartReady, setCartReady] = useState(false);
-  const [contact, setContact] = useState({ name: "", email: "", phone: "", notes: "" });
+  const [authUser, setAuthUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [customerProfile, setCustomerProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [contact, setContact] = useState({ notes: "" });
   const [formError, setFormError] = useState("");
+  const [submitMessage, setSubmitMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedPdfData, setSubmittedPdfData] = useState(null);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    setAuthUser(user);
+    setAuthLoading(false);
+  }), []);
+
+  useEffect(() => {
+    if (!authUser) {
+      setCustomerProfile(null);
+      setProfileLoading(false);
+      return undefined;
+    }
+
+    setProfileLoading(true);
+    return onSnapshot(
+      doc(db, "customers", authUser.uid),
+      (snapshot) => {
+        setCustomerProfile(snapshot.exists() ? snapshot.data() : null);
+        setProfileLoading(false);
+      },
+      () => {
+        setCustomerProfile(null);
+        setProfileLoading(false);
+      },
+    );
+  }, [authUser]);
 
   useEffect(() => {
     return onSnapshot(
@@ -173,37 +208,81 @@ export default function WholesaleShop() {
     setCartItems((current) => current.filter((item) => item.id !== productId));
   }
 
-  function handleExport(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setFormError("");
+    setSubmitMessage("");
     if (cartProducts.length === 0) {
       setFormError("Add at least one product to your inquiry cart first.");
       return;
     }
-    if (!contact.name.trim()) {
-      setFormError("Please enter your name.");
+    if (!authUser) {
+      setFormError("Sign in to submit your inquiry.");
       return;
     }
-    if (!contact.email.trim() && !contact.phone.trim()) {
-      setFormError("Please enter an email address or phone number so we can contact you.");
-      return;
-    }
-
-    setFormError("");
-    const printWindow = window.open("", "_blank", "popup,width=920,height=760");
-    if (!printWindow) {
-      setFormError("Your browser blocked the PDF window. Allow pop-ups for this site, then try again.");
+    if (!customerProfile) {
+      setFormError("Your account details are still loading. Refresh this page and try again.");
       return;
     }
 
     const generatedAt = new Date().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" });
-    printWindow.document.open();
-    printWindow.document.write(createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems }));
-    printWindow.document.close();
+    const inquiryContact = {
+      name: customerProfile.name,
+      email: customerProfile.email,
+      phone: customerProfile.phone,
+      address: customerProfile.address,
+      notes: contact.notes.trim(),
+    };
+    const items = cartProducts.map((product) => ({
+      productId: product.id,
+      name: product.name,
+      category: product.category || "Tea",
+      weight: product.weight || "On request",
+      unitPrice: product.price == null ? null : Number(product.price),
+      quantity: product.quantity,
+      lineTotal: product.price == null ? null : Number(product.price) * product.quantity,
+    }));
+
+    setSubmitting(true);
     try {
-      printWindow.history.replaceState(null, "", `${window.location.origin}/wholesale#inquiry-pdf`);
-    } catch {
-      // Keep the print window working if a browser prevents its URL from being updated.
+      const inquiry = await addDoc(collection(db, "inquiries"), {
+        userId: authUser.uid,
+        customerName: inquiryContact.name,
+        customerEmail: inquiryContact.email,
+        customerPhone: inquiryContact.phone,
+        customerAddress: inquiryContact.address,
+        notes: inquiryContact.notes,
+        items,
+        pricedTotal,
+        quoteItemsCount: quoteItems,
+        status: "pending",
+        createdAt: serverTimestamp(),
+      });
+      setSubmittedPdfData({ contact: inquiryContact, cartProducts, generatedAt, inquiryId: inquiry.id, pricedTotalLabel, quoteItems });
+      setSubmitMessage("Your inquiry was sent and is now Pending. You can follow its progress in My account.");
+      setCartItems([]);
+      setContact({ notes: "" });
+    } catch (error) {
+      setFormError(error.code === "permission-denied"
+        ? "Your sign-in could not be verified. Sign in again, then submit your inquiry."
+        : error.message || "Could not submit your inquiry. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
+  }
+
+  function handleDownloadPdf() {
+    if (!submittedPdfData) return;
+    const printWindow = window.open("", "_blank", "popup,width=920,height=760");
+    if (!printWindow) {
+      setFormError("Your inquiry is saved. Allow pop-ups for this site to download the PDF.");
+      return;
+    }
+
+    setFormError("");
+    printWindow.document.open();
+    printWindow.document.write(createInquiryDocument(submittedPdfData));
+    printWindow.document.close();
     printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
     printWindow.setTimeout(() => {
       printWindow.focus();
@@ -218,7 +297,7 @@ export default function WholesaleShop() {
           <p className="eyebrow eyebrow--light">For shops, teams and tea makers</p>
           <h1 id="wholesale-title">Choose your tea.<br />Build your enquiry.</h1>
           <p>
-            Browse the current range, add the products and quantities you need, then export your inquiry as a PDF.
+            Browse the current range, add the products and quantities you need, then send your inquiry to the factory.
           </p>
           <a className="button button--gold" href="#wholesale-products">
             Browse products <span aria-hidden="true">↓</span>
@@ -279,10 +358,16 @@ export default function WholesaleShop() {
           <div className="wholesale-cart-copy">
             <p className="eyebrow">Your selection</p>
             <h2 id="cart-title">Inquiry cart</h2>
-            <p>Set the quantities you need and add your contact details. Your inquiry stays on this device and is exported as a PDF.</p>
+            <p>Set the quantities you need and send your request. You can follow its payment and delivery status from your account.</p>
           </div>
 
           <div className="wholesale-cart-panel">
+            {submitMessage && (
+              <div className="wholesale-submit-success" role="status">
+                <p>{submitMessage}</p>
+                <button className="text-link" type="button" onClick={handleDownloadPdf}>Download inquiry PDF <span aria-hidden="true">↓</span></button>
+              </div>
+            )}
             {cartProducts.length === 0 ? (
               <div className="wholesale-cart-empty">
                 <p>Your cart is empty.</p>
@@ -316,32 +401,41 @@ export default function WholesaleShop() {
                   {quoteItems > 0 && <p>{quoteItems} product{quoteItems === 1 ? "" : "s"} need a separate price quote.</p>}
                 </div>
 
-                <form className="wholesale-inquiry-form" onSubmit={handleExport}>
-                  <p className="eyebrow">Inquiry contact</p>
-                  <label>
-                    Your name
-                    <input value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} maxLength={120} required />
-                  </label>
-                  <div className="wholesale-contact-fields">
-                    <label>
-                      Email
-                      <input type="email" value={contact.email} onChange={(event) => setContact({ ...contact, email: event.target.value })} maxLength={180} />
-                    </label>
-                    <label>
-                      Phone
-                      <input type="tel" value={contact.phone} onChange={(event) => setContact({ ...contact, phone: event.target.value })} maxLength={50} />
-                    </label>
+                {authLoading || (authUser && profileLoading) ? (
+                  <p className="wholesale-account-state">Checking your account…</p>
+                ) : !authUser ? (
+                  <div className="wholesale-auth-prompt">
+                    <p className="eyebrow">Sign in to continue</p>
+                    <p>Register or sign in to send this inquiry and keep it in your order history.</p>
+                    <div>
+                      <Link className="button button--pine" href="/account?returnTo=%2Fwholesale%23inquiry-cart">Sign in</Link>
+                      <Link className="text-link" href="/account?mode=register&returnTo=%2Fwholesale%23inquiry-cart">Create account <span aria-hidden="true">↗</span></Link>
+                    </div>
                   </div>
-                  <label>
-                    Notes or requirements
-                    <textarea value={contact.notes} onChange={(event) => setContact({ ...contact, notes: event.target.value })} maxLength={1000} rows={4} placeholder="Delivery location, preferred delivery date, or other requirements" />
-                  </label>
-                  {formError && <p className="wholesale-form-error" role="alert">{formError}</p>}
-                  <button className="button button--pine wholesale-export-button" type="submit">
-                    Export inquiry PDF
-                  </button>
-                  <p className="wholesale-print-hint">A print window will open. Choose “Save as PDF” to download your inquiry.</p>
-                </form>
+                ) : customerProfile ? (
+                  <form className="wholesale-inquiry-form" onSubmit={handleSubmit}>
+                    <p className="eyebrow">Inquiry contact</p>
+                    <div className="wholesale-inquiry-customer">
+                      <strong>{customerProfile.name}</strong>
+                      <span>{customerProfile.email} · {customerProfile.phone}</span>
+                      <span>{customerProfile.address}</span>
+                    </div>
+                    <label>
+                      Notes or requirements
+                      <textarea value={contact.notes} onChange={(event) => setContact({ ...contact, notes: event.target.value })} maxLength={1000} rows={4} placeholder="Delivery location, preferred delivery date, or other requirements" />
+                    </label>
+                    {formError && <p className="wholesale-form-error" role="alert">{formError}</p>}
+                    <button className="button button--pine wholesale-export-button" type="submit" disabled={submitting}>
+                      {submitting ? "Sending inquiry…" : "Submit inquiry"}
+                    </button>
+                    <p className="wholesale-print-hint">Your inquiry will appear as Pending in your account and the admin dashboard.</p>
+                  </form>
+                ) : (
+                  <div className="wholesale-auth-prompt">
+                    <p className="wholesale-form-error" role="alert">Your saved account details could not be loaded. Please sign in again.</p>
+                    <Link className="text-link" href="/account">Open your account <span aria-hidden="true">↗</span></Link>
+                  </div>
+                )}
               </>
             )}
           </div>

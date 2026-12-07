@@ -94,6 +94,7 @@ summary:focus-visible {
 
 .desktop-nav a,
 .header-cta,
+.account-link,
 .mobile-nav a {
   transition: color 160ms ease;
 }
@@ -118,6 +119,32 @@ summary:focus-visible {
 .text-link span,
 .button span {
   font-size: 16px;
+}
+
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pine);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.account-link:hover {
+  color: var(--rust);
+}
+
+.account-link__avatar {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(22, 58, 46, .28);
+  border-radius: 50%;
+  background: rgba(22, 58, 46, .06);
+  color: var(--pine);
+  font-size: 13px;
 }
 
 .mobile-nav {
@@ -640,6 +667,16 @@ h3 {
   .desktop-nav,
   .header-cta {
     display: none;
+  }
+
+  .account-link {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .account-link__avatar {
+    width: 30px;
+    height: 30px;
   }
 
   .brand {

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
+import CustomerAccountLink from "./customer-account-link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -76,10 +77,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
               </Link>
             </nav>
 
-            {/* Contact Button */}
-            <Link className="header-cta" href="/#contact">
-              Get in touch <span aria-hidden="true">↗</span>
-            </Link>
+            <CustomerAccountLink />
 
             {/* Mobile Navigation */}
             <details className="mobile-nav">

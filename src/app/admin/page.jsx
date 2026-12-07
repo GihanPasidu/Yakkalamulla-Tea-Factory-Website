@@ -41,6 +41,10 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState("");
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
+  const [inquiriesError, setInquiriesError] = useState("");
+  const [updatingInquiryId, setUpdatingInquiryId] = useState("");
   const [notice, setNotice] = useState("");
   const [editingProduct, setEditingProduct] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -105,6 +109,27 @@ export default function AdminDashboard() {
       (error) => {
         setProductsError(error.message || "Could not load products.");
         setProductsLoading(false);
+      },
+    );
+  }, [authState, canEdit]);
+
+  useEffect(() => {
+    if (authState !== "ready" || !canEdit) return undefined;
+
+    setInquiriesLoading(true);
+    return onSnapshot(
+      collection(db, "inquiries"),
+      (snapshot) => {
+        const entries = snapshot.docs
+          .map((inquiryDoc) => ({ id: inquiryDoc.id, ...inquiryDoc.data() }))
+          .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        setInquiries(entries);
+        setInquiriesError("");
+        setInquiriesLoading(false);
+      },
+      (error) => {
+        setInquiriesError(error.message || "Could not load wholesale inquiries.");
+        setInquiriesLoading(false);
       },
     );
   }, [authState, canEdit]);
@@ -243,6 +268,26 @@ export default function AdminDashboard() {
     }
   }
 
+  async function handleInquiryStatusUpdate(inquiry, nextStatus) {
+    setUpdatingInquiryId(inquiry.id);
+    setInquiriesError("");
+    try {
+      await updateDoc(doc(db, "inquiries", inquiry.id), {
+        status: nextStatus,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      setInquiriesError(error.message || "Could not update this inquiry.");
+    } finally {
+      setUpdatingInquiryId("");
+    }
+  }
+
+  function formatInquiryDate(timestamp) {
+    if (!timestamp?.toDate) return "Just submitted";
+    return timestamp.toDate().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" });
+  }
+
   async function handleSignOut() {
     await signOut(auth);
     setNotice("");
@@ -288,7 +333,7 @@ export default function AdminDashboard() {
         <header className="admin-header">
           <div>
             <p className="admin-eyebrow">YAKKALAMULLA TEA FACTORY</p>
-            <h1>Tea products</h1>
+            <h1>Admin dashboard</h1>
             <p className="admin-muted">
               Signed in as {user.email} · {isSuperAdmin ? "Super admin" : "Admin"}
             </p>
@@ -305,6 +350,75 @@ export default function AdminDashboard() {
 
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         {productsError && <p className="admin-alert" role="alert">{productsError}</p>}
+        {inquiriesError && <p className="admin-alert" role="alert">{inquiriesError}</p>}
+
+        <section className="admin-inquiries" aria-labelledby="admin-inquiries-title">
+          <div className="admin-inquiries__heading">
+            <div>
+              <p className="admin-eyebrow">WHOLESALE ORDERS</p>
+              <h2 id="admin-inquiries-title">Customer inquiries</h2>
+            </div>
+            <span className="admin-count">{inquiries.length}</span>
+          </div>
+          {inquiriesLoading && <p className="admin-empty">Loading inquiries…</p>}
+          {!inquiriesLoading && inquiries.length === 0 && (
+            <p className="admin-empty">No customer inquiries have been submitted yet.</p>
+          )}
+          {[
+            ["pending", "Pending"],
+            ["paid", "Paid"],
+            ["complete", "Completed"],
+          ].map(([status, label]) => {
+            const statusInquiries = inquiries.filter((inquiry) => inquiry.status === status);
+            return (
+              <section className="admin-inquiry-group" key={status} aria-labelledby={`admin-inquiries-${status}`}>
+                <div className="admin-inquiry-group__heading">
+                  <h3 id={`admin-inquiries-${status}`}>{label}</h3>
+                  <span>{statusInquiries.length}</span>
+                </div>
+                {statusInquiries.length === 0 ? (
+                  <p className="admin-inquiry-empty">No {status} inquiries.</p>
+                ) : statusInquiries.map((inquiry) => (
+                  <article className="admin-inquiry" key={inquiry.id}>
+                    <header className="admin-inquiry__header">
+                      <div>
+                        <span className={`admin-inquiry__status admin-inquiry__status--${status}`}>{label}</span>
+                        <h4>{inquiry.customerName}</h4>
+                        <p>{inquiry.customerEmail} · {inquiry.customerPhone}</p>
+                      </div>
+                      <time>{formatInquiryDate(inquiry.createdAt)}</time>
+                    </header>
+                    <p className="admin-inquiry__address">{inquiry.customerAddress}</p>
+                    <ul className="admin-inquiry__items">
+                      {(inquiry.items || []).map((item) => (
+                        <li key={item.productId}>
+                          <span>{item.name} · {item.weight} × {item.quantity}</span>
+                          <strong>{item.lineTotal == null ? "Quote required" : `LKR ${Number(item.lineTotal).toLocaleString("en-LK")}`}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="admin-inquiry__total">Priced products subtotal <strong>LKR {Number(inquiry.pricedTotal || 0).toLocaleString("en-LK")}</strong></p>
+                    {inquiry.notes && <p className="admin-inquiry__notes"><strong>Notes:</strong> {inquiry.notes}</p>}
+                    {status === "pending" && (
+                      <div className="admin-inquiry__actions">
+                        <button className="admin-button admin-button--primary" type="button" onClick={() => handleInquiryStatusUpdate(inquiry, "paid")} disabled={updatingInquiryId === inquiry.id}>
+                          {updatingInquiryId === inquiry.id ? "Saving…" : "Mark as paid"}
+                        </button>
+                      </div>
+                    )}
+                    {status === "paid" && (
+                      <div className="admin-inquiry__actions">
+                        <button className="admin-button admin-button--primary" type="button" onClick={() => handleInquiryStatusUpdate(inquiry, "complete")} disabled={updatingInquiryId === inquiry.id}>
+                          {updatingInquiryId === inquiry.id ? "Saving…" : "Mark as delivered"}
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </section>
+            );
+          })}
+        </section>
 
         <section className="admin-toolbar">
           <div>
