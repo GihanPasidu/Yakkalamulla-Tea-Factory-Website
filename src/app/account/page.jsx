@@ -61,6 +61,7 @@ export default function AccountPage() {
   const [ordersError, setOrdersError] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mode") === "register") {
@@ -172,6 +173,26 @@ export default function AccountPage() {
     }
   }
 
+  async function handleCompleteProfile(event) {
+    event.preventDefault();
+    setFormError("");
+    setSavingProfile(true);
+    const formData = new FormData(event.currentTarget);
+    try {
+      await setDoc(doc(db, "customers", user.uid), {
+        name: String(formData.get("name")).trim(),
+        email: user.email,
+        phone: String(formData.get("phone")).trim(),
+        address: String(formData.get("address")).trim(),
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      setFormError(error.message || "Could not save your account details. Please try again.");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   async function handleSignOut() {
     await signOut(auth);
     setMode("login");
@@ -213,7 +234,16 @@ export default function AccountPage() {
                 <div><dt>Address</dt><dd>{profile.address}</dd></div>
               </dl>
             ) : (
-              <p className="account-alert" role="alert">We could not find the saved profile for this account. Please sign out and contact the factory for help.</p>
+              <div className="account-profile-repair">
+                <p>Your sign-in is active, but the account details were not saved. Add them here to finish setting up your account.</p>
+                <form className="account-form account-form--repair" onSubmit={handleCompleteProfile}>
+                  <label>Full name<input name="name" autoComplete="name" required maxLength={120} /></label>
+                  <label>Phone number<input name="phone" type="tel" autoComplete="tel" required maxLength={50} /></label>
+                  <label>Email<input value={user.email || ""} type="email" readOnly /></label>
+                  <label>Address<textarea name="address" autoComplete="street-address" required maxLength={500} rows={3} /></label>
+                  <button className="account-button account-button--primary" type="submit" disabled={savingProfile}>{savingProfile ? "Saving details…" : "Save account details"}</button>
+                </form>
+              </div>
             )}
           </section>
 

@@ -204,6 +204,16 @@
   overflow-wrap: anywhere;
 }
 
+.account-profile-repair > p {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account-form--repair {
+  max-width: 540px;
+}
+
 .account-orders {
   margin-top: 55px;
 }
