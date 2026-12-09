@@ -148,6 +148,63 @@ body:has(.admin-page) > .site-footer {
   gap: 9px;
 }
 
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 34px;
+  border-bottom: 1px solid rgba(24, 37, 28, .15);
+}
+
+.admin-tab {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  padding: 0 16px;
+  background: transparent;
+  color: #6f7168;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-tab[aria-selected="true"] {
+  border-color: rgba(24, 37, 28, .15);
+  border-bottom-color: #163a2e;
+  background: #fbf9f3;
+  color: #163a2e;
+}
+
+.admin-tab:focus-visible,
+.admin-tabpanel:focus-visible {
+  outline: 2px solid #d6a345;
+  outline-offset: 2px;
+}
+
+.admin-tab__count {
+  display: inline-grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(22, 58, 46, .08);
+  color: #163a2e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-tabpanel[hidden] {
+  display: none;
+}
+
+.admin-products-panel {
+  padding-top: 28px;
+}
+
 .admin-toolbar {
   display: flex;
   align-items: center;
@@ -177,7 +234,7 @@ body:has(.admin-page) > .site-footer {
 }
 
 .admin-inquiries {
-  margin: 38px 0 52px;
+  margin: 28px 0 52px;
 }
 
 .admin-inquiries__heading,
@@ -460,6 +517,18 @@ body:has(.admin-page) > .site-footer {
   .admin-toolbar {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .admin-tabs {
+    gap: 2px;
+  }
+
+  .admin-tab {
+    flex: 1;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .admin-header__actions {

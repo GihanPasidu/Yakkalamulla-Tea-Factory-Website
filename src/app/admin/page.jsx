@@ -37,6 +37,7 @@ export default function AdminDashboard() {
   const [authState, setAuthState] = useState("loading");
   const [user, setUser] = useState(null);
   const [role, setRole] = useState("");
+  const [activeTab, setActiveTab] = useState("inquiries");
   const [authMessage, setAuthMessage] = useState("");
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(false);
@@ -161,12 +162,14 @@ export default function AdminDashboard() {
   }
 
   function startNewProduct() {
+    setActiveTab("products");
     setEditingProduct(null);
     setForm(emptyForm);
     setNotice("");
   }
 
   function startEditing(product) {
+    setActiveTab("products");
     setEditingProduct(product);
     setForm({
       name: product.name || "",
@@ -288,6 +291,23 @@ export default function AdminDashboard() {
     return timestamp.toDate().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" });
   }
 
+  function handleDashboardTabKeyDown(event) {
+    const tabs = ["inquiries", "products"];
+    const currentIndex = tabs.indexOf(activeTab);
+    let nextIndex = currentIndex;
+
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (currentIndex + tabs.length - 1) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    setActiveTab(nextTab);
+    document.getElementById(`admin-tab-${nextTab}`)?.focus();
+  }
+
   async function handleSignOut() {
     await signOut(auth);
     setNotice("");
@@ -348,11 +368,43 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        {notice && <p className="admin-notice" role="status">{notice}</p>}
-        {productsError && <p className="admin-alert" role="alert">{productsError}</p>}
-        {inquiriesError && <p className="admin-alert" role="alert">{inquiriesError}</p>}
+        <div className="admin-tabs" role="tablist" aria-label="Admin dashboard sections" onKeyDown={handleDashboardTabKeyDown}>
+          <button
+            id="admin-tab-inquiries"
+            className="admin-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "inquiries"}
+            aria-controls="admin-inquiries-panel"
+            tabIndex={activeTab === "inquiries" ? 0 : -1}
+            onClick={() => setActiveTab("inquiries")}
+          >
+            Customer inquiries <span className="admin-tab__count">{inquiries.length}</span>
+          </button>
+          <button
+            id="admin-tab-products"
+            className="admin-tab"
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "products"}
+            aria-controls="admin-products-panel"
+            tabIndex={activeTab === "products" ? 0 : -1}
+            onClick={() => setActiveTab("products")}
+          >
+            Product catalogue <span className="admin-tab__count">{products.length}</span>
+          </button>
+        </div>
 
-        <section className="admin-inquiries" aria-labelledby="admin-inquiries-title">
+        <section
+          id="admin-inquiries-panel"
+          className="admin-tabpanel"
+          role="tabpanel"
+          aria-labelledby="admin-tab-inquiries"
+          tabIndex={0}
+          hidden={activeTab !== "inquiries"}
+        >
+          {inquiriesError && <p className="admin-alert" role="alert">{inquiriesError}</p>}
+          <section className="admin-inquiries" aria-labelledby="admin-inquiries-title">
           <div className="admin-inquiries__heading">
             <div>
               <p className="admin-eyebrow">WHOLESALE ORDERS</p>
@@ -418,9 +470,20 @@ export default function AdminDashboard() {
               </section>
             );
           })}
+          </section>
         </section>
 
-        <section className="admin-toolbar">
+        <section
+          id="admin-products-panel"
+          className="admin-tabpanel admin-products-panel"
+          role="tabpanel"
+          aria-labelledby="admin-tab-products"
+          tabIndex={0}
+          hidden={activeTab !== "products"}
+        >
+          {notice && <p className="admin-notice" role="status">{notice}</p>}
+          {productsError && <p className="admin-alert" role="alert">{productsError}</p>}
+          <section className="admin-toolbar">
           <div>
             <span className="admin-count">{products.length}</span>
             <span>{products.length === 1 ? " product" : " products"} in the catalogue</span>
@@ -437,9 +500,9 @@ export default function AdminDashboard() {
               </button>
             </div>
           )}
-        </section>
+          </section>
 
-        <section className="admin-product-list" aria-label="Product catalogue">
+          <section className="admin-product-list" aria-label="Product catalogue">
           {productsLoading && <p className="admin-empty">Loading products…</p>}
           {!productsLoading && products.length === 0 && (
             <p className="admin-empty">No products yet. Add one to start your catalogue.</p>
@@ -467,9 +530,9 @@ export default function AdminDashboard() {
               </div>
             </article>
           ))}
-        </section>
+          </section>
 
-        {(isSuperAdmin || editingProduct) && (
+          {(isSuperAdmin || editingProduct) && (
           <section className="admin-editor" id="product-editor">
             <div className="admin-editor__heading">
               <div>
@@ -526,7 +589,8 @@ export default function AdminDashboard() {
               </div>
             </form>
           </section>
-        )}
+          )}
+        </section>
       </div>
     </div>
   );
