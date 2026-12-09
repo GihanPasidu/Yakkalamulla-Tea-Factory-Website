@@ -2,14 +2,89 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  serverTimestamp,
+  setDoc,
+} from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { teaCategories } from "@/lib/tea-products";
 import "./our-teas.css";
+
+function TeaRating({ product, summary, user, authLoading, saving, busy, onRate, location }) {
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const average = summary?.count ? summary.average : product.rating;
+  const ownRating = summary?.ownRating || 0;
+
+  return (
+    <div className="tea-rating">
+      <p className="tea-product-rating" aria-label={
+        average == null
+          ? "No customer rating yet"
+          : `Rating ${average.toFixed(1)} out of 5${summary?.count ? ` from ${summary.count} ratings` : ""}`
+      }>
+        <span aria-hidden="true">★</span>{" "}
+        {average == null ? "Not rated yet" : average.toFixed(1)}
+        {summary?.count > 0 && <span className="tea-rating-count">({summary.count})</span>}
+      </p>
+
+      {user ? (
+        <fieldset
+          className="tea-rating-control"
+          disabled={authLoading || busy}
+          onMouseLeave={() => setHoveredRating(0)}
+        >
+          <legend className="tea-visually-hidden">Rate {product.name}</legend>
+          <div className="tea-rating-stars">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <label key={value} title={`${value} ${value === 1 ? "star" : "stars"}`}>
+                <input
+                  type="radio"
+                  name={`tea-rating-${location}-${product.id}`}
+                  value={value}
+                  checked={ownRating === value}
+                  aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                  onChange={() => onRate(value)}
+                  onFocus={() => setHoveredRating(value)}
+                  onBlur={() => setHoveredRating(0)}
+                  onMouseEnter={() => setHoveredRating(value)}
+                />
+                <span
+                  aria-hidden="true"
+                  className={value <= (hoveredRating || ownRating) ? "is-filled" : ""}
+                >
+                  ★
+                </span>
+              </label>
+            ))}
+          </div>
+          <span className="tea-rating-caption">
+            {saving ? "Saving your rating…" : ownRating ? "Your rating" : "Rate this tea"}
+          </span>
+        </fieldset>
+      ) : authLoading ? (
+        <span className="tea-rating-caption">Checking sign-in…</span>
+      ) : (
+        <Link className="tea-rating-sign-in" href="/account?returnTo=%2Four-teas">
+          Sign in to rate
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export default function OurTeasPage() {
   const [products, setProducts] = useState([]);
   const [productsState, setProductsState] = useState("loading");
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [ratingSummaries, setRatingSummaries] = useState({});
+  const [ratingErrors, setRatingErrors] = useState({});
+  const [savingRatingId, setSavingRatingId] = useState("");
 
   useEffect(() => {
     return onSnapshot(
@@ -24,9 +99,77 @@ export default function OurTeasPage() {
       () => setProductsState("error"),
     );
   }, []);
+
+  useEffect(() => onAuthStateChanged(auth, (firebaseUser) => {
+    setUser(firebaseUser);
+    setAuthLoading(false);
+  }), []);
+
+  useEffect(() => {
+    if (!products.length) return undefined;
+
+    const unsubscribeRatings = products.map((product) =>
+      onSnapshot(
+        collection(db, "products", product.id, "ratings"),
+        (snapshot) => {
+          const ratings = snapshot.docs
+            .map((ratingDoc) => ratingDoc.data().rating)
+            .filter((rating) => Number.isInteger(rating) && rating >= 1 && rating <= 5);
+          const ownRating = user
+            ? snapshot.docs.find((ratingDoc) => ratingDoc.id === user.uid)?.data().rating || 0
+            : 0;
+
+          setRatingSummaries((current) => ({
+            ...current,
+            [product.id]: {
+              average: ratings.length
+                ? ratings.reduce((total, rating) => total + rating, 0) / ratings.length
+                : 0,
+              count: ratings.length,
+              ownRating,
+            },
+          }));
+          setRatingErrors((current) => ({ ...current, [product.id]: "" }));
+        },
+        (error) => {
+          setRatingErrors((current) => ({
+            ...current,
+            [product.id]: error.message || "Customer ratings could not be loaded.",
+          }));
+        },
+      ),
+    );
+
+    return () => unsubscribeRatings.forEach((unsubscribe) => unsubscribe());
+  }, [products, user]);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  async function handleRate(product, rating) {
+    if (!user || savingRatingId) return;
+
+    setSavingRatingId(product.id);
+    setRatingErrors((current) => ({ ...current, [product.id]: "" }));
+
+    try {
+      const ratingRef = doc(db, "products", product.id, "ratings", user.uid);
+      const existingRating = await getDoc(ratingRef);
+      await setDoc(ratingRef, {
+        rating,
+        createdAt: existingRating.exists() ? existingRating.data().createdAt : serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      setRatingErrors((current) => ({
+        ...current,
+        [product.id]: error.message || "Your rating could not be saved. Please try again.",
+      }));
+    } finally {
+      setSavingRatingId("");
+    }
+  }
 
   const teaOnlyCategories = teaCategories.filter((category) => category !== "Wholesale");
   const categories = ["All", ...teaOnlyCategories];
@@ -152,12 +295,21 @@ export default function OurTeasPage() {
                     </p>
                   )}
 
-                  {product.rating !== null && (
-                    <p className="tea-product-rating">
-                      ★ {product.rating}
-                    </p>
-                  )}
+                  <TeaRating
+                    product={product}
+                    summary={ratingSummaries[product.id]}
+                    user={user}
+                    authLoading={authLoading}
+                    saving={savingRatingId === product.id}
+                    busy={Boolean(savingRatingId)}
+                    onRate={(rating) => handleRate(product, rating)}
+                    location="card"
+                  />
                 </div>
+
+                {ratingErrors[product.id] && (
+                  <p className="tea-rating-message" role="alert">{ratingErrors[product.id]}</p>
+                )}
 
                 <div className="tea-product-actions">
                   <button
@@ -217,6 +369,20 @@ export default function OurTeasPage() {
                 Price: LKR{" "}
                 {selectedProduct.price.toLocaleString()}
               </p>
+            )}
+
+            <TeaRating
+              product={selectedProduct}
+              summary={ratingSummaries[selectedProduct.id]}
+              user={user}
+              authLoading={authLoading}
+              saving={savingRatingId === selectedProduct.id}
+              busy={Boolean(savingRatingId)}
+              onRate={(rating) => handleRate(selectedProduct, rating)}
+              location="details"
+            />
+            {ratingErrors[selectedProduct.id] && (
+              <p className="tea-rating-message" role="alert">{ratingErrors[selectedProduct.id]}</p>
             )}
           </div>
         </div>

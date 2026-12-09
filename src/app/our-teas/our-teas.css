@@ -282,6 +282,110 @@
   margin: 0;
 }
 
+.tea-rating {
+  min-width: 115px;
+  text-align: right;
+}
+
+.tea-rating-count {
+  margin-left: 4px;
+  color: #687368;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.tea-rating-control {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px 6px;
+  border: 0;
+  margin: 3px 0 0;
+  padding: 0;
+}
+
+.tea-rating-stars {
+  display: flex;
+  gap: 1px;
+}
+
+.tea-rating-stars label {
+  position: relative;
+  display: grid;
+  width: 23px;
+  height: 25px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tea-rating-stars input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.tea-rating-stars label > span {
+  color: #c9c4b8;
+  font-size: 18px;
+  line-height: 1;
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.tea-rating-stars label:hover > span {
+  transform: translateY(-1px);
+}
+
+.tea-rating-stars label > span.is-filled {
+  color: #c18b2e;
+}
+
+.tea-rating-stars input:focus-visible + span {
+  outline: 2px solid #607b55;
+  outline-offset: 2px;
+}
+
+.tea-rating-control:disabled .tea-rating-stars label {
+  cursor: wait;
+}
+
+.tea-rating-caption,
+.tea-rating-sign-in {
+  color: #687368;
+  font-size: 10px;
+}
+
+.tea-rating-sign-in {
+  display: inline-block;
+  margin-top: 3px;
+  color: #263d2d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tea-rating-message {
+  margin: 8px 0 0;
+  color: #9a3e32;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tea-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* BUTTONS */
 
 .tea-product-actions {
@@ -361,6 +465,29 @@
 .tea-modal > p {
   line-height: 1.7;
   color: #687368;
+}
+
+.tea-modal .tea-rating {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.tea-modal .tea-rating-control {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+
+.tea-modal .tea-rating-stars label {
+  width: 32px;
+  height: 34px;
+}
+
+.tea-modal .tea-rating-stars label > span {
+  font-size: 25px;
+}
+
+.tea-modal .tea-rating-message {
+  margin-top: 8px;
 }
 
 .tea-modal-close {
