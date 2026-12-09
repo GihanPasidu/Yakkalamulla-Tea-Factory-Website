@@ -150,6 +150,312 @@
   line-height: 1.8;
 }
 
+.story-reviews {
+  padding: 100px 0 108px;
+  background: #f4f0e7;
+}
+
+.story-reviews__inner {
+  width: min(100% - 72px, 1120px);
+  margin: 0 auto;
+}
+
+.story-reviews__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 42px;
+}
+
+.story-reviews__heading h2 {
+  margin: 0;
+  color: var(--pine);
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.08;
+}
+
+.story-reviews__heading > p {
+  max-width: 390px;
+  margin: 0 0 4px;
+  color: #555d51;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.story-reviews__layout {
+  display: grid;
+  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 46px;
+}
+
+.story-reviews__form-card {
+  border: 1px solid var(--line);
+  padding: clamp(22px, 3vw, 34px);
+  background: var(--paper-light);
+}
+
+.story-reviews__form h3,
+.story-reviews__sign-in h3 {
+  margin: 0 0 22px;
+  color: var(--pine);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.story-reviews__eyebrow,
+.story-reviews__rating legend {
+  margin: 0 0 7px;
+  color: var(--rust);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.story-reviews__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  border: 0;
+  margin: 0 0 23px;
+  padding: 0;
+}
+
+.story-reviews__rating legend {
+  width: 100%;
+  margin-bottom: 9px;
+  color: #39463a;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.story-reviews__rating-options {
+  display: flex;
+  gap: 2px;
+}
+
+.story-reviews__rating-options label {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 38px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.story-reviews__rating-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.story-reviews__rating-options label > span:first-of-type {
+  color: #c9c4b8;
+  font-size: 28px;
+  line-height: 1;
+  transition: color 120ms ease, transform 120ms ease;
+}
+
+.story-reviews__rating-options label > span.is-filled,
+.story-review__stars .is-filled {
+  color: #c18b2e;
+}
+
+.story-reviews__rating-options label:hover > span:first-of-type {
+  transform: translateY(-2px);
+}
+
+.story-reviews__rating-options input:focus-visible + span {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+}
+
+.story-reviews__rating-caption {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.story-reviews__feedback-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #39463a;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.story-reviews__form textarea {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  border: 1px solid rgba(24, 37, 28, .2);
+  border-radius: 2px;
+  padding: 12px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.story-reviews__form textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.story-reviews__form textarea:disabled {
+  opacity: .7;
+}
+
+.story-reviews__form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.story-reviews__form-footer > span,
+.story-reviews__privacy {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.story-reviews__privacy {
+  margin: 15px 0 0;
+  line-height: 1.6;
+}
+
+.story-reviews__button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--pine);
+  border-radius: 2px;
+  padding: 0 16px;
+  background: var(--pine);
+  color: var(--paper-light);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.story-reviews__button:hover:not(:disabled) {
+  background: #28513e;
+}
+
+.story-reviews__button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.story-reviews__sign-in > p,
+.story-reviews__muted,
+.story-reviews__empty {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.story-reviews__list-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 12px;
+}
+
+.story-reviews__list-heading h3 {
+  margin: 0;
+  color: var(--pine);
+  font-size: 20px;
+}
+
+.story-reviews__list-heading span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.story-review {
+  border-bottom: 1px solid var(--line);
+  padding: 21px 0;
+}
+
+.story-review > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.story-review h4 {
+  margin: 0;
+  color: var(--pine);
+  font-size: 13px;
+}
+
+.story-review time {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.story-review__stars {
+  display: inline-flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  color: #c9c4b8;
+  font-size: 14px;
+}
+
+.story-review > p {
+  margin: 13px 0 0;
+  color: #555d51;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.story-reviews__alert,
+.story-reviews__success {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.story-reviews__alert {
+  color: #7d3927;
+}
+
+.story-reviews__success {
+  color: #245d35;
+}
+
+.story-reviews__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .story-next {
   display: flex;
   justify-content: space-between;
@@ -178,6 +484,10 @@
 
   .story-intro__image {
     min-height: 420px;
+  }
+
+  .story-reviews__layout {
+    gap: 30px;
   }
 }
 
@@ -209,6 +519,30 @@
     gap: 34px;
     padding-top: 72px;
     padding-bottom: 82px;
+  }
+
+  .story-reviews {
+    padding: 74px 0 82px;
+  }
+
+  .story-reviews__inner {
+    width: calc(100% - 44px);
+  }
+
+  .story-reviews__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+
+  .story-reviews__layout {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .story-reviews__heading h2 {
+    font-size: 42px;
   }
 
   .story-intro__image {
@@ -247,6 +581,27 @@
   .story-hero__content {
     width: calc(100% - 36px);
     padding: 112px 0 132px;
+  }
+
+  .story-reviews__inner {
+    width: calc(100% - 36px);
+  }
+
+  .story-reviews__heading h2 {
+    font-size: 36px;
+  }
+
+  .story-reviews__form-card {
+    padding: 20px 16px;
+  }
+
+  .story-reviews__form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .story-reviews__form-footer .story-reviews__button {
+    width: 100%;
   }
 
   .story-hero h1 {

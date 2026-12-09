@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ReviewSection from "./review-section";
 import "./our-story.css";
 
 export const metadata: Metadata = {
@@ -65,6 +66,8 @@ export default function OurStoryPage() {
           </div>
         </div>
       </section>
+
+      <ReviewSection />
 
       <section className="story-next section-wrap">
         <div>

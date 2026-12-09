@@ -101,6 +101,36 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    function validReview(data) {
+      return data.keys().hasAll(['userId', 'authorName', 'rating', 'feedback', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'authorName', 'rating', 'feedback', 'createdAt', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && data.authorName is string
+        && data.authorName.size() > 0
+        && data.authorName.size() <= 120
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.feedback is string
+        && data.feedback.size() > 0
+        && data.feedback.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /reviews/{uid} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && validReview(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && validReview(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
     match /products/{productId} {
       allow read: if true;
       allow create: if isSuperAdmin() && validProduct(request.resource.data);
