@@ -34,8 +34,10 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'name', 'category', 'price', 'rating', 'weight', 'image',
-          'description', 'stockQuantity', 'sortOrder', 'createdAt', 'updatedAt'
+          'description', 'stockQuantity', 'sortOrder', 'createdAt', 'updatedAt',
+          'lastStockChangeInquiryId'
         ])
+        && (!data.keys().hasAny(['lastStockChangeInquiryId']) || data.lastStockChangeInquiryId is string)
         && data.name is string
         && data.name.size() > 0
         && data.category is string
@@ -49,6 +51,49 @@ service cloud.firestore {
         && (data.sortOrder is int || data.sortOrder is float)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // A customer may only reduce stock as part of the same atomic transaction
+    // that creates their pending inquiry. The item must match the exact stock
+    // reduction and the current product details.
+    function inquiryContainsReservedProduct(inquiryData, productId, quantity) {
+      return inquiryData.items is list
+        && inquiryData.items.hasAny([{
+          'productId': productId,
+          'name': resource.data.name,
+          'category': resource.data.category == '' ? 'Tea' : resource.data.category,
+          'weight': resource.data.weight == '' ? 'On request' : resource.data.weight,
+          'unitPrice': resource.data.price,
+          'quantity': quantity,
+          'lineTotal': resource.data.price == null ? null : resource.data.price * quantity
+        }]);
+    }
+
+    function validCustomerStockReservation(productId) {
+      let reservedQuantity = resource.data.stockQuantity - request.resource.data.stockQuantity;
+      return signedIn()
+        && resource.data.stockQuantity is int
+        && request.resource.data.stockQuantity is int
+        && request.resource.data.stockQuantity >= 0
+        && request.resource.data.stockQuantity < resource.data.stockQuantity
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'stockQuantity', 'updatedAt', 'lastStockChangeInquiryId'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAll([
+          'stockQuantity', 'updatedAt', 'lastStockChangeInquiryId'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastStockChangeInquiryId is string
+        && request.resource.data.lastStockChangeInquiryId.size() > 0
+        && existsAfter(/databases/$(database)/documents/inquiries/$(request.resource.data.lastStockChangeInquiryId))
+        && getAfter(/databases/$(database)/documents/inquiries/$(request.resource.data.lastStockChangeInquiryId)).data.userId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/inquiries/$(request.resource.data.lastStockChangeInquiryId)).data.status == 'pending'
+        && getAfter(/databases/$(database)/documents/inquiries/$(request.resource.data.lastStockChangeInquiryId)).data.createdAt == request.time
+        && inquiryContainsReservedProduct(
+          getAfter(/databases/$(database)/documents/inquiries/$(request.resource.data.lastStockChangeInquiryId)).data,
+          productId,
+          reservedQuantity
+        );
     }
 
     function validCustomer(data) {
@@ -146,9 +191,10 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if true;
       allow create: if isSuperAdmin() && validProduct(request.resource.data);
-      allow update: if canEditProducts()
-        && validProduct(request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt;
+      allow update: if (canEditProducts()
+          && validProduct(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || validCustomerStockReservation(productId);
       allow delete: if isSuperAdmin();
 
       match /ratings/{uid} {

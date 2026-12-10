@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
-import { addDoc, collection, doc, onSnapshot, serverTimestamp } from "firebase/firestore";
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 
 const CART_STORAGE_KEY = "yakkalamulla-wholesale-cart";
@@ -230,20 +230,24 @@ export default function WholesaleShop() {
     event.preventDefault();
     setFormError("");
     setSubmitMessage("");
+
     if (cartProducts.length === 0) {
       setFormError("Add at least one product to your inquiry cart first.");
       return;
     }
+
     const unavailableProduct = cartProducts.find((product) => productStock(product) === 0);
     if (unavailableProduct) {
       setFormError(`${unavailableProduct.name} is currently out of stock. Remove it from your cart to continue.`);
       return;
     }
+
     const overStockProduct = cartProducts.find((product) => product.quantity > productStock(product));
     if (overStockProduct) {
-      setFormError(`Only ${productStock(overStockProduct)} unit(s) of ${overStockProduct.name} are available. Please reduce the quantity.`);
+      setFormError(`The available stock for ${overStockProduct.name} has changed. Please reduce the quantity and try again.`);
       return;
     }
+
     if (!authUser) {
       setFormError("Sign in to submit your inquiry.");
       return;
@@ -253,6 +257,18 @@ export default function WholesaleShop() {
       return;
     }
 
+    // Merge duplicate cart rows so each product is read and decremented exactly once.
+    const requestedProductsById = new Map();
+    cartProducts.forEach((product) => {
+      const existing = requestedProductsById.get(product.id);
+      if (existing) {
+        existing.quantity += product.quantity;
+      } else {
+        requestedProductsById.set(product.id, { ...product });
+      }
+    });
+    const requestedProducts = [...requestedProductsById.values()];
+
     const generatedAt = new Date().toLocaleString("en-LK", { dateStyle: "medium", timeStyle: "short" });
     const inquiryContact = {
       name: customerProfile.name,
@@ -261,38 +277,102 @@ export default function WholesaleShop() {
       address: customerProfile.address,
       notes: contact.notes.trim(),
     };
-    const items = cartProducts.map((product) => ({
-      productId: product.id,
-      name: product.name,
-      category: product.category || "Tea",
-      weight: product.weight || "On request",
-      unitPrice: product.price == null ? null : Number(product.price),
-      quantity: product.quantity,
-      lineTotal: product.price == null ? null : Number(product.price) * product.quantity,
-    }));
+    const inquiryRef = doc(collection(db, "inquiries"));
 
     setSubmitting(true);
     try {
-      const inquiry = await addDoc(collection(db, "inquiries"), {
-        userId: authUser.uid,
-        customerName: inquiryContact.name,
-        customerEmail: inquiryContact.email,
-        customerPhone: inquiryContact.phone,
-        customerAddress: inquiryContact.address,
-        notes: inquiryContact.notes,
-        items,
-        pricedTotal,
-        quoteItemsCount: quoteItems,
-        status: "pending",
-        createdAt: serverTimestamp(),
+      // The inquiry and all stock deductions are committed atomically. If stock
+      // changed in another customer's checkout, Firestore retries this transaction
+      // and the latest stock is checked again before anything is saved.
+      const reservation = await runTransaction(db, async (transaction) => {
+        const productRefs = requestedProducts.map((product) => doc(db, "products", product.id));
+        const productSnapshots = await Promise.all(
+          productRefs.map((productRef) => transaction.get(productRef)),
+        );
+
+        const confirmedProducts = productSnapshots.map((snapshot, index) => {
+          const requestedProduct = requestedProducts[index];
+          if (!snapshot.exists()) {
+            throw new Error(`${requestedProduct.name} is no longer available. Refresh the page and try again.`);
+          }
+
+          const latestProduct = snapshot.data();
+          const availableStock = productStock(latestProduct);
+          if (requestedProduct.quantity > availableStock) {
+            throw new Error(
+              `The available stock for ${latestProduct.name || requestedProduct.name} has changed. Your inquiry was not submitted. Please update your cart.`,
+            );
+          }
+
+          return {
+            ...latestProduct,
+            id: snapshot.id,
+            quantity: requestedProduct.quantity,
+          };
+        });
+
+        const inquiryItems = confirmedProducts.map((product) => ({
+          productId: product.id,
+          name: product.name,
+          category: product.category || "Tea",
+          weight: product.weight || "On request",
+          unitPrice: product.price == null ? null : Number(product.price),
+          quantity: product.quantity,
+          lineTotal: product.price == null ? null : Number(product.price) * product.quantity,
+        }));
+        const confirmedPricedTotal = confirmedProducts.reduce(
+          (total, product) => total + (product.price == null ? 0 : Number(product.price) * product.quantity),
+          0,
+        );
+        const confirmedQuoteItems = confirmedProducts.filter((product) => product.price == null).length;
+
+        // All product reads happen before the writes, as required by Firestore transactions.
+        confirmedProducts.forEach((product, index) => {
+          transaction.update(productRefs[index], {
+            stockQuantity: productStock(product) - product.quantity,
+            updatedAt: serverTimestamp(),
+            lastStockChangeInquiryId: inquiryRef.id,
+          });
+        });
+
+        transaction.set(inquiryRef, {
+          userId: authUser.uid,
+          customerName: inquiryContact.name,
+          customerEmail: inquiryContact.email,
+          customerPhone: inquiryContact.phone,
+          customerAddress: inquiryContact.address,
+          notes: inquiryContact.notes,
+          items: inquiryItems,
+          pricedTotal: confirmedPricedTotal,
+          quoteItemsCount: confirmedQuoteItems,
+          status: "pending",
+          createdAt: serverTimestamp(),
+        });
+
+        return {
+          cartProducts: confirmedProducts,
+          pricedTotal: confirmedPricedTotal,
+          quoteItems: confirmedQuoteItems,
+        };
       });
-      setSubmittedPdfData({ contact: inquiryContact, cartProducts, generatedAt, inquiryId: inquiry.id, pricedTotalLabel, quoteItems });
-      setSubmitMessage("Your inquiry was sent and is now Pending. You can follow its progress in My account.");
+
+      const confirmedPricedTotalLabel = reservation.cartProducts.some((product) => product.price != null)
+        ? formatPrice(reservation.pricedTotal)
+        : "Price on request";
+      setSubmittedPdfData({
+        contact: inquiryContact,
+        cartProducts: reservation.cartProducts,
+        generatedAt,
+        inquiryId: inquiryRef.id,
+        pricedTotalLabel: confirmedPricedTotalLabel,
+        quoteItems: reservation.quoteItems,
+      });
+      setSubmitMessage("Your inquiry was submitted successfully and the requested stock has been reserved.");
       setCartItems([]);
       setContact({ notes: "" });
     } catch (error) {
       setFormError(error.code === "permission-denied"
-        ? "Your sign-in could not be verified. Sign in again, then submit your inquiry."
+        ? "Your order could not be reserved. Check your sign-in and Firestore security rules, then try again."
         : error.message || "Could not submit your inquiry. Please try again.");
     } finally {
       setSubmitting(false);
@@ -371,7 +451,7 @@ export default function WholesaleShop() {
                     <h3>{product.name}</h3>
                     <p className="wholesale-product-card__description">{product.description}</p>
                     <p className={`wholesale-stock-label ${isOutOfStock ? "wholesale-stock-label--out" : ""}`}>
-                      {isOutOfStock ? "Out of stock" : `In stock · ${availableStock} available`}
+                      {isOutOfStock ? "Out of stock" : "In stock"}
                     </p>
                     <div className="wholesale-product-card__footer">
                       <strong>{formatPrice(product.price)}</strong>
@@ -416,9 +496,11 @@ export default function WholesaleShop() {
                         <span>{product.category} · {product.weight || "Pack size on request"}</span>
                         <h3>{product.name}</h3>
                         <p>{formatPrice(product.price)}</p>
-                        <small className="wholesale-cart-stock">Available: {productStock(product)}</small>
+                        <small className={`wholesale-cart-stock ${productStock(product) === 0 ? "wholesale-cart-stock--out" : ""}`}>
+                          {productStock(product) === 0 ? "Out of stock" : "In stock"}
+                        </small>
                         {product.quantity > productStock(product) && (
-                          <small className="wholesale-stock-warning">Only {productStock(product)} unit(s) are now available. Reduce this quantity.</small>
+                          <small className="wholesale-stock-warning">The available stock has changed. Reduce this quantity before submitting.</small>
                         )}
                       </div>
                       <div className="wholesale-cart-item__controls">
@@ -434,7 +516,7 @@ export default function WholesaleShop() {
                 </div>
 
                 {cartStockIssues.length > 0 && (
-                  <p className="wholesale-stock-warning" role="alert">Some cart quantities are above current stock. Reduce them before submitting the inquiry.</p>
+                  <p className="wholesale-stock-warning" role="alert">One or more selected products are no longer available in the requested quantities. Adjust the quantities before submitting the inquiry.</p>
                 )}
 
                 <div className="wholesale-cart-total">
@@ -470,7 +552,7 @@ export default function WholesaleShop() {
                     <button className="button button--pine wholesale-export-button" type="submit" disabled={submitting || cartStockIssues.length > 0}>
                       {submitting ? "Sending inquiry…" : "Submit inquiry"}
                     </button>
-                    <p className="wholesale-print-hint">Your inquiry will appear as Pending in your account and the admin dashboard.</p>
+                    <p className="wholesale-print-hint">Your inquiry will appear as Pending in your account and the admin dashboard. Available stock is reserved when you submit it.</p>
                   </form>
                 ) : (
                   <div className="wholesale-auth-prompt">

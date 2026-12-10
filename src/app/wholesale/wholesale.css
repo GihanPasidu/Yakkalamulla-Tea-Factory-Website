@@ -719,8 +719,13 @@
 .wholesale-cart-stock {
   display: block;
   margin-top: 5px;
-  color: var(--muted);
+  color: #28613d;
   font-size: 11px;
+  font-weight: 700;
+}
+
+.wholesale-cart-stock--out {
+  color: #963f31;
 }
 
 .wholesale-stock-warning {
