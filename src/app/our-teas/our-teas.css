@@ -616,3 +616,25 @@
     height: clamp(150px, 48vw, 210px);
   }
 }
+
+
+/* ---------- Product stock status ---------- */
+.tea-stock-status {
+  display: inline-flex;
+  width: fit-content;
+  margin: 0 0 12px;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tea-stock-status--available {
+  background: #e7f1e6;
+  color: #28613d;
+}
+
+.tea-stock-status--out {
+  background: #f8e8e5;
+  color: #963f31;
+}

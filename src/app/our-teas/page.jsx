@@ -15,6 +15,11 @@ import { auth, db } from "@/lib/firebase";
 import { teaCategories } from "@/lib/tea-products";
 import "./our-teas.css";
 
+const productStock = (product) =>
+  Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
+    ? product.stockQuantity
+    : 0;
+
 function TeaRating({ product, summary, user, authLoading, saving, busy, onRate, location }) {
   const [hoveredRating, setHoveredRating] = useState(0);
   const average = summary?.count ? summary.average : product.rating;
@@ -283,6 +288,9 @@ export default function OurTeasPage() {
                 <p className="tea-product-weight">
                   {product.weight}
                 </p>
+                <p className={`tea-stock-status ${productStock(product) > 0 ? "tea-stock-status--available" : "tea-stock-status--out"}`}>
+                  {productStock(product) > 0 ? "In Stock" : "Out of Stock"}
+                </p>
 
                 <div className="tea-product-meta">
                   {product.price !== null ? (
@@ -363,6 +371,9 @@ export default function OurTeasPage() {
             <h2>{selectedProduct.name}</h2>
             <p>{selectedProduct.description}</p>
             <p>Weight: {selectedProduct.weight}</p>
+            <p className={`tea-stock-status ${productStock(selectedProduct) > 0 ? "tea-stock-status--available" : "tea-stock-status--out"}`}>
+              {productStock(selectedProduct) > 0 ? `In Stock · ${productStock(selectedProduct)} available` : "Out of Stock"}
+            </p>
 
             {selectedProduct.price != null && (
               <p>
