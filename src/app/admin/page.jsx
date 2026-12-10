@@ -31,12 +31,21 @@ const emptyForm = {
   weight: "",
   image: "",
   description: "",
+  stockQuantity: "0",
 };
+
+const LOW_STOCK_THRESHOLD = 10;
+
+const productStock = (product) =>
+  Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
+    ? product.stockQuantity
+    : 0;
 
 const NAV = [
   { id: "overview", label: "Overview", icon: "grid" },
   { id: "inquiries", label: "Inquiries", icon: "inbox" },
   { id: "products", label: "Products", icon: "leaf" },
+  { id: "inventory", label: "Inventory", icon: "box" },
 ];
 
 const STATUSES = [
@@ -69,6 +78,12 @@ const ICONS = {
     <>
       <path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15" />
       <path d="M5 19c3-5 6-8 10-10" />
+    </>
+  ),
+  box: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="M3 8v9l9 5 9-5V8M12 13v9" />
     </>
   ),
   search: (
@@ -239,6 +254,9 @@ export default function AdminDashboard() {
   const [inquiryFilter, setInquiryFilter] = useState("all");
   const [productQuery, setProductQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [inventoryQuery, setInventoryQuery] = useState("");
+  const [stockDrafts, setStockDrafts] = useState({});
+  const [savingStockId, setSavingStockId] = useState("");
 
   const isSuperAdmin = role === "superAdmin";
   const canEdit = role === "admin" || isSuperAdmin;
@@ -292,6 +310,15 @@ export default function AdminDashboard() {
           .map((productDoc) => ({ id: productDoc.id, ...productDoc.data() }))
           .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
         setProducts(items);
+        setStockDrafts((current) => {
+          const next = { ...current };
+          items.forEach((item) => {
+            if (next[item.id] === undefined) {
+              next[item.id] = String(productStock(item));
+            }
+          });
+          return next;
+        });
         setProductsError("");
         setProductsLoading(false);
       },
@@ -360,7 +387,14 @@ export default function AdminDashboard() {
       byCategory[key] = (byCategory[key] || 0) + 1;
     });
 
-    return { count, confirmedRevenue, pendingValue, quoteRequired, byCategory };
+    const totalStockUnits = products.reduce((total, product) => total + productStock(product), 0);
+    const outOfStock = products.filter((product) => productStock(product) === 0).length;
+    const lowStock = products.filter((product) => {
+      const quantity = productStock(product);
+      return quantity > 0 && quantity <= LOW_STOCK_THRESHOLD;
+    }).length;
+
+    return { count, confirmedRevenue, pendingValue, quoteRequired, byCategory, totalStockUnits, outOfStock, lowStock };
   }, [inquiries, products]);
 
   const attention = useMemo(
@@ -404,6 +438,13 @@ export default function AdminDashboard() {
     });
   }, [products, productQuery, categoryFilter]);
 
+  const filteredInventoryProducts = useMemo(() => {
+    const query = inventoryQuery.trim().toLowerCase();
+    return products.filter((product) =>
+      !query || [product.name, product.category].filter(Boolean).join(" ").toLowerCase().includes(query),
+    );
+  }, [products, inventoryQuery]);
+
   async function handleLogin(event) {
     event.preventDefault();
     setAuthMessage("");
@@ -443,6 +484,7 @@ export default function AdminDashboard() {
       weight: product.weight || "",
       image: product.image || "",
       description: product.description || "",
+      stockQuantity: String(productStock(product)),
     });
     setEditorOpen(true);
     setNotice("");
@@ -459,6 +501,13 @@ export default function AdminDashboard() {
     setSaving(true);
     setNotice("");
 
+    const parsedStock = Number(form.stockQuantity);
+    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+      setNotice("Stock quantity must be a whole number of zero or more.");
+      setSaving(false);
+      return;
+    }
+
     const productData = {
       name: form.name.trim(),
       category: form.category,
@@ -467,12 +516,14 @@ export default function AdminDashboard() {
       weight: form.weight.trim(),
       image: form.image.trim(),
       description: form.description.trim(),
+      stockQuantity: parsedStock,
       updatedAt: serverTimestamp(),
     };
 
     try {
       if (editingProduct) {
         await updateDoc(doc(db, "products", editingProduct.id), productData);
+        setStockDrafts((current) => ({ ...current, [editingProduct.id]: String(parsedStock) }));
         setNotice("Product updated.");
       } else {
         const nextSortOrder = products.reduce(
@@ -523,6 +574,7 @@ export default function AdminDashboard() {
       teaProductSeeds.forEach(({ id, ...product }, index) => {
         batch.set(doc(db, "products", id), {
           ...product,
+          stockQuantity: Number.isInteger(product.stockQuantity) ? product.stockQuantity : 0,
           sortOrder: index,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -534,6 +586,31 @@ export default function AdminDashboard() {
       setNotice(error.message || "Could not import the current tea products.");
     } finally {
       setImporting(false);
+    }
+  }
+
+  async function handleStockUpdate(product) {
+    const rawQuantity = stockDrafts[product.id] ?? String(productStock(product));
+    const quantity = Number(rawQuantity);
+
+    if (String(rawQuantity).trim() === "" || !Number.isInteger(quantity) || quantity < 0) {
+      setNotice("Enter a whole stock quantity of zero or more.");
+      return;
+    }
+
+    setSavingStockId(product.id);
+    setNotice("");
+    try {
+      await updateDoc(doc(db, "products", product.id), {
+        stockQuantity: quantity,
+        updatedAt: serverTimestamp(),
+      });
+      setStockDrafts((current) => ({ ...current, [product.id]: String(quantity) }));
+      setNotice(`${product.name} stock updated to ${quantity}.`);
+    } catch (error) {
+      setNotice(error.message || "Could not update the product stock.");
+    } finally {
+      setSavingStockId("");
     }
   }
 
@@ -632,7 +709,9 @@ export default function AdminDashboard() {
                   ? stats.count.pending
                   : item.id === "products"
                     ? products.length
-                    : 0;
+                    : item.id === "inventory"
+                      ? stats.outOfStock + stats.lowStock
+                      : 0;
               return (
                 <button
                   key={item.id}
@@ -864,6 +943,114 @@ export default function AdminDashboard() {
             </div>
           )}
 
+
+          {/* ---------- INVENTORY ---------- */}
+          {activeTab === "inventory" && (
+            <div className="adm-view">
+              {productsError && <p className="adm-alert" role="alert">{productsError}</p>}
+
+              <div className="adm-inventory-summary">
+                <article className="adm-inventory-stat">
+                  <span>Total units available</span>
+                  <strong>{stats.totalStockUnits.toLocaleString("en-LK")}</strong>
+                </article>
+                <article className="adm-inventory-stat adm-inventory-stat--warning">
+                  <span>Low stock (1–{LOW_STOCK_THRESHOLD})</span>
+                  <strong>{stats.lowStock}</strong>
+                </article>
+                <article className="adm-inventory-stat adm-inventory-stat--empty">
+                  <span>Out of stock</span>
+                  <strong>{stats.outOfStock}</strong>
+                </article>
+              </div>
+
+              <div className="adm-card adm-inventory-card">
+                <div className="adm-card__head">
+                  <div>
+                    <h2>Product inventory</h2>
+                    <p className="adm-muted">Update the available pack or unit quantity for each tea product.</p>
+                  </div>
+                  <span className="adm-count">{products.length}</span>
+                </div>
+
+                <label className="adm-search adm-inventory-search">
+                  <Icon name="search" size={16} />
+                  <input
+                    type="search"
+                    placeholder="Search product or category…"
+                    value={inventoryQuery}
+                    onChange={(event) => setInventoryQuery(event.target.value)}
+                  />
+                </label>
+
+                {productsLoading && <p className="adm-empty">Loading inventory…</p>}
+                {!productsLoading && products.length === 0 && (
+                  <p className="adm-empty">No products available. Add products first.</p>
+                )}
+                {!productsLoading && products.length > 0 && filteredInventoryProducts.length === 0 && (
+                  <p className="adm-empty">No products match your search.</p>
+                )}
+
+                {!productsLoading && filteredInventoryProducts.length > 0 && (
+                  <div className="adm-inventory-table-wrap">
+                    <table className="adm-inventory-table">
+                      <thead>
+                        <tr>
+                          <th>Product</th>
+                          <th>Available stock</th>
+                          <th>Status</th>
+                          <th>Update quantity</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredInventoryProducts.map((product) => {
+                          const quantity = productStock(product);
+                          const status = quantity === 0 ? "out" : quantity <= LOW_STOCK_THRESHOLD ? "low" : "available";
+                          return (
+                            <tr key={product.id}>
+                              <td>
+                                <strong>{product.name}</strong>
+                                <span>{product.category} · {product.weight}</span>
+                              </td>
+                              <td className="adm-inventory-current">{quantity}</td>
+                              <td>
+                                <span className={`adm-stock-status adm-stock-status--${status}`}>
+                                  {status === "out" ? "Out of stock" : status === "low" ? "Low stock" : "In stock"}
+                                </span>
+                              </td>
+                              <td>
+                                <div className="adm-stock-editor">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    aria-label={`Stock quantity for ${product.name}`}
+                                    value={stockDrafts[product.id] ?? String(quantity)}
+                                    required
+                                    onChange={(event) => setStockDrafts((current) => ({ ...current, [product.id]: event.target.value }))}
+                                  />
+                                  <button
+                                    className="adm-btn adm-btn--primary"
+                                    type="button"
+                                    onClick={() => handleStockUpdate(product)}
+                                    disabled={savingStockId === product.id}
+                                  >
+                                    {savingStockId === product.id ? "Saving…" : "Save"}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <p className="adm-inventory-hint">Low stock is defined as 10 or fewer units. Inquiry submissions do not automatically reduce stock; update stock after confirming or dispatching a wholesale order.</p>
+              </div>
+            </div>
+          )}
+
           {/* ---------- PRODUCTS ---------- */}
           {activeTab === "products" && (
             <div className="adm-view">
@@ -939,6 +1126,9 @@ export default function AdminDashboard() {
                           )}
                         </span>
                       </div>
+                      <p className="adm-product__stock">
+                        {productStock(product) === 0 ? "Out of stock" : `${productStock(product)} units in stock`}
+                      </p>
                     </div>
                     <div className="adm-product__actions">
                       <button className="adm-btn adm-btn--quiet" type="button" onClick={() => startEditing(product)}>
@@ -996,6 +1186,10 @@ export default function AdminDashboard() {
               <label>
                 Price (LKR; blank = quote)
                 <input type="number" min="0" step="1" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
+              </label>
+              <label>
+                Stock quantity (available packs / units)
+                <input type="number" min="0" step="1" value={form.stockQuantity} onChange={(event) => setForm({ ...form, stockQuantity: event.target.value })} required />
               </label>
               <label>
                 Rating (optional, out of 5)

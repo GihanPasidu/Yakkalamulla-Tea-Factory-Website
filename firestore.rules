@@ -30,11 +30,11 @@ service cloud.firestore {
     function validProduct(data) {
       return data.keys().hasAll([
           'name', 'category', 'price', 'rating', 'weight', 'image',
-          'description', 'sortOrder', 'createdAt', 'updatedAt'
+          'description', 'stockQuantity', 'sortOrder', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'name', 'category', 'price', 'rating', 'weight', 'image',
-          'description', 'sortOrder', 'createdAt', 'updatedAt'
+          'description', 'stockQuantity', 'sortOrder', 'createdAt', 'updatedAt'
         ])
         && data.name is string
         && data.name.size() > 0
@@ -44,6 +44,8 @@ service cloud.firestore {
         && data.weight is string
         && data.image is string
         && data.description is string
+        && data.stockQuantity is int
+        && data.stockQuantity >= 0
         && (data.sortOrder is int || data.sortOrder is float)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;

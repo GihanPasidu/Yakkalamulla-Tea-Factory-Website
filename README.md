@@ -17,7 +17,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - `src/app/page.tsx` contains the homepage sections.
 - `src/app/globals.css` contains the responsive site styles.
 - `src/app/our-teas/page.jsx` reads the public tea catalogue from Firestore.
-- `src/app/admin/page.jsx` is the sign-in protected product dashboard (`/admin`).
+- `src/app/admin/page.jsx` is the sign-in protected product and inventory dashboard (`/admin`).
 - `firestore.rules` contains the public read and role-based product access rules.
 
 ## Connect the product dashboard to Firebase
@@ -55,6 +55,25 @@ Firestore Security Rules.
 Product records are stored in the Firestore `products` collection. Everyone can
 read that public catalogue. Firestore rules permit only admins to update product
 records and only super admins to create or delete them.
+
+## Product stock management
+
+Each product has a `stockQuantity` field, which stores the number of available packs
+or units. Admins can open **Admin → Inventory** to update quantities. The dashboard
+labels a product as **Out of stock** when the quantity is zero and **Low stock** when
+it is between 1 and 10. Customers can see availability on the Our Teas and Wholesale
+pages. The wholesale cart prevents customers from adding more units than the available
+quantity and blocks inquiry submission when a saved cart quantity is no longer valid.
+
+After deploying the updated Firestore rules, open **Admin → Inventory** and enter the
+real opening quantity for every existing product. Existing product records without a
+`stockQuantity` field are treated as zero until an admin sets their quantity. Starter
+products imported by the admin begin at zero because the real factory stock must be
+entered rather than guessed.
+
+A wholesale inquiry is a request for a quotation, not a confirmed sale. Therefore,
+submitting an inquiry does not automatically reduce stock. Admins should update stock
+when an order is confirmed, dispatched, or a stock count is completed.
 
 ## Checks
 

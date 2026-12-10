@@ -1340,3 +1340,152 @@ body:has(.admin-page) > .site-footer {
     transition: none;
   }
 }
+
+/* ---------- Inventory management ---------- */
+.adm-inventory-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.adm-inventory-stat {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  padding: 18px;
+  background: var(--a-card);
+}
+
+.adm-inventory-stat span {
+  color: var(--a-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.adm-inventory-stat strong {
+  color: var(--a-pine);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.adm-inventory-stat--warning strong { color: #94691c; }
+.adm-inventory-stat--empty strong { color: #963f31; }
+
+.adm-inventory-card {
+  min-width: 0;
+}
+
+.adm-inventory-search {
+  max-width: 420px;
+  margin: 16px 0;
+}
+
+.adm-inventory-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adm-inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.adm-inventory-table th {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--a-line);
+  color: var(--a-muted);
+  font-size: 10px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.adm-inventory-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--a-line);
+  color: var(--a-ink);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.adm-inventory-table td:first-child { min-width: 190px; }
+.adm-inventory-table td:first-child strong,
+.adm-inventory-table td:first-child span {
+  display: block;
+}
+
+.adm-inventory-table td:first-child strong {
+  color: var(--a-pine);
+  font-size: 13px;
+}
+
+.adm-inventory-table td:first-child span {
+  margin-top: 4px;
+  color: var(--a-muted);
+  font-size: 11px;
+}
+
+.adm-inventory-current {
+  font-size: 16px !important;
+  font-weight: 750;
+}
+
+.adm-stock-status {
+  display: inline-flex;
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.adm-stock-status--available { background: #e2efe2; color: #245d35; }
+.adm-stock-status--low { background: #f6edd5; color: #805c15; }
+.adm-stock-status--out { background: #f8e8e5; color: #963f31; }
+
+.adm-stock-editor {
+  display: flex;
+  min-width: 165px;
+  align-items: center;
+  gap: 7px;
+}
+
+.adm-stock-editor input {
+  width: 76px;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--a-line);
+  border-radius: 7px;
+  padding: 6px 8px;
+  background: #fffefa;
+  color: var(--a-ink);
+  font: inherit;
+}
+
+.adm-stock-editor .adm-btn {
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.adm-inventory-hint {
+  margin-top: 16px;
+  color: var(--a-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.adm-product__stock {
+  margin-top: 8px;
+  color: var(--a-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .adm-inventory-summary { grid-template-columns: 1fr; }
+  .adm-inventory-stat { padding: 14px; }
+  .adm-inventory-stat strong { font-size: 24px; }
+}
