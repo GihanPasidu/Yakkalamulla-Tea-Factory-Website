@@ -8,6 +8,11 @@ import { auth, db } from "@/lib/firebase";
 
 const CART_STORAGE_KEY = "yakkalamulla-wholesale-cart";
 
+const productStock = (product) =>
+  Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
+    ? product.stockQuantity
+    : 0;
+
 function formatPrice(value) {
   return value == null ? "Request a quote" : `LKR ${Number(value).toLocaleString("en-LK")}`;
 }
@@ -187,20 +192,33 @@ export default function WholesaleShop() {
   const hasPricedItems = cartProducts.some((product) => product.price != null);
   const pricedTotalLabel = hasPricedItems ? formatPrice(pricedTotal) : "Price on request";
   const quoteItems = cartProducts.filter((product) => product.price == null).length;
+  const cartStockIssues = cartProducts.filter((product) => product.quantity > productStock(product));
 
   function addToCart(product) {
+    const availableStock = productStock(product);
+    if (availableStock <= 0) return;
+
     setCartItems((current) => {
       const existing = current.find((item) => item.id === product.id);
       if (existing) {
+        if (existing.quantity >= availableStock) return current;
         return current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
       }
       return [...current, { id: product.id, quantity: 1 }];
     });
+    setFormError("");
   }
 
   function changeQuantity(productId, amount) {
+    const product = products.find((item) => item.id === productId);
+    const availableStock = product ? productStock(product) : 0;
     setCartItems((current) => current
-      .map((item) => item.id === productId ? { ...item, quantity: item.quantity + amount } : item)
+      .map((item) => {
+        if (item.id !== productId) return item;
+        const nextQuantity = item.quantity + amount;
+        if (amount > 0 && nextQuantity > availableStock) return item;
+        return { ...item, quantity: nextQuantity };
+      })
       .filter((item) => item.quantity > 0));
   }
 
@@ -214,6 +232,16 @@ export default function WholesaleShop() {
     setSubmitMessage("");
     if (cartProducts.length === 0) {
       setFormError("Add at least one product to your inquiry cart first.");
+      return;
+    }
+    const unavailableProduct = cartProducts.find((product) => productStock(product) === 0);
+    if (unavailableProduct) {
+      setFormError(`${unavailableProduct.name} is currently out of stock. Remove it from your cart to continue.`);
+      return;
+    }
+    const overStockProduct = cartProducts.find((product) => product.quantity > productStock(product));
+    if (overStockProduct) {
+      setFormError(`Only ${productStock(overStockProduct)} unit(s) of ${overStockProduct.name} are available. Please reduce the quantity.`);
       return;
     }
     if (!authUser) {
@@ -329,6 +357,9 @@ export default function WholesaleShop() {
           <div className="wholesale-product-grid">
             {products.map((product) => {
               const quantityInCart = cartItems.find((item) => item.id === product.id)?.quantity || 0;
+              const availableStock = productStock(product);
+              const isOutOfStock = availableStock === 0;
+              const reachedStockLimit = quantityInCart >= availableStock;
               return (
                 <article className="wholesale-product-card" key={product.id}>
                   <div className="wholesale-product-card__image-wrap">
@@ -339,10 +370,13 @@ export default function WholesaleShop() {
                     <p className="wholesale-product-card__weight">{product.weight || "Available on request"}</p>
                     <h3>{product.name}</h3>
                     <p className="wholesale-product-card__description">{product.description}</p>
+                    <p className={`wholesale-stock-label ${isOutOfStock ? "wholesale-stock-label--out" : ""}`}>
+                      {isOutOfStock ? "Out of stock" : `In stock · ${availableStock} available`}
+                    </p>
                     <div className="wholesale-product-card__footer">
                       <strong>{formatPrice(product.price)}</strong>
-                      <button className="button button--pine" type="button" onClick={() => addToCart(product)}>
-                        {quantityInCart ? `Add another · ${quantityInCart} in cart` : "Add to cart"}
+                      <button className="button button--pine" type="button" onClick={() => addToCart(product)} disabled={isOutOfStock || reachedStockLimit}>
+                        {isOutOfStock ? "Out of stock" : reachedStockLimit ? "Stock limit reached" : quantityInCart ? `Add another · ${quantityInCart} in cart` : "Add to cart"}
                       </button>
                     </div>
                   </div>
@@ -382,18 +416,26 @@ export default function WholesaleShop() {
                         <span>{product.category} · {product.weight || "Pack size on request"}</span>
                         <h3>{product.name}</h3>
                         <p>{formatPrice(product.price)}</p>
+                        <small className="wholesale-cart-stock">Available: {productStock(product)}</small>
+                        {product.quantity > productStock(product) && (
+                          <small className="wholesale-stock-warning">Only {productStock(product)} unit(s) are now available. Reduce this quantity.</small>
+                        )}
                       </div>
                       <div className="wholesale-cart-item__controls">
                         <div className="quantity-control" aria-label={`Quantity for ${product.name}`}>
                           <button type="button" aria-label={`Remove one ${product.name}`} onClick={() => changeQuantity(product.id, -1)}>−</button>
                           <span>{product.quantity}</span>
-                          <button type="button" aria-label={`Add one ${product.name}`} onClick={() => changeQuantity(product.id, 1)}>+</button>
+                          <button type="button" aria-label={`Add one ${product.name}`} onClick={() => changeQuantity(product.id, 1)} disabled={product.quantity >= productStock(product)}>+</button>
                         </div>
                         <button className="wholesale-remove-button" type="button" onClick={() => removeFromCart(product.id)}>Remove</button>
                       </div>
                     </article>
                   ))}
                 </div>
+
+                {cartStockIssues.length > 0 && (
+                  <p className="wholesale-stock-warning" role="alert">Some cart quantities are above current stock. Reduce them before submitting the inquiry.</p>
+                )}
 
                 <div className="wholesale-cart-total">
                   <span>Priced products subtotal</span>
@@ -425,7 +467,7 @@ export default function WholesaleShop() {
                       <textarea value={contact.notes} onChange={(event) => setContact({ ...contact, notes: event.target.value })} maxLength={1000} rows={4} placeholder="Delivery location, preferred delivery date, or other requirements" />
                     </label>
                     {formError && <p className="wholesale-form-error" role="alert">{formError}</p>}
-                    <button className="button button--pine wholesale-export-button" type="submit" disabled={submitting}>
+                    <button className="button button--pine wholesale-export-button" type="submit" disabled={submitting || cartStockIssues.length > 0}>
                       {submitting ? "Sending inquiry…" : "Submit inquiry"}
                     </button>
                     <p className="wholesale-print-hint">Your inquiry will appear as Pending in your account and the admin dashboard.</p>

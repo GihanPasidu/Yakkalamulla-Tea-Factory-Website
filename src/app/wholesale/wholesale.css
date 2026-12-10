@@ -694,3 +694,38 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---------- Stock availability ---------- */
+.wholesale-stock-label {
+  margin: -8px 0 14px;
+  color: #28613d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wholesale-stock-label--out,
+.wholesale-stock-warning {
+  color: #963f31;
+}
+
+.wholesale-product-card__footer .button--pine:disabled,
+.quantity-control button:disabled,
+.wholesale-export-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.wholesale-cart-stock {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.wholesale-stock-warning {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
