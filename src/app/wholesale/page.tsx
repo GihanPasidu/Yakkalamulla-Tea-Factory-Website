@@ -8,6 +8,7 @@ export const metadata: Metadata = {
     "Browse Ceylon tea products, submit wholesale inquiries, and track payment and delivery status from your account.",
 };
 
+// Route metadata set karala wholesale shop client component eka render karanawa.
 export default function WholesalePage() {
   return <WholesaleShop />;
 }

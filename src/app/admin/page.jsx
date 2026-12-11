@@ -34,8 +34,10 @@ const emptyForm = {
   stockQuantity: "0",
 };
 
+// Me limit ekata adu stock thiyena products dashboard eke low-stock widihata pennanawa.
 const LOW_STOCK_THRESHOLD = 10;
 
+// Stock value eka valid integer ekak nathnam available stock zero widihata ganan karanawa.
 const productStock = (product) =>
   Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
     ? product.stockQuantity
@@ -232,6 +234,7 @@ function InquiryCard({ inquiry, onAdvance, busy }) {
 }
 
 export default function AdminDashboard() {
+  // Auth, admin role, catalogue, inquiries saha admin form data me state walin manage karanawa.
   const [authState, setAuthState] = useState("loading");
   const [user, setUser] = useState(null);
   const [role, setRole] = useState("");
@@ -261,6 +264,7 @@ export default function AdminDashboard() {
   const isSuperAdmin = role === "superAdmin";
   const canEdit = role === "admin" || isSuperAdmin;
 
+  // Login userge Firestore staff role eka verify karala admin access denna.
   useEffect(() => {
     return onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
@@ -299,6 +303,7 @@ export default function AdminDashboard() {
     });
   }, []);
 
+  // Authorized admin usersla sandaha product catalogue live listen karanawa.
   useEffect(() => {
     if (authState !== "ready" || !canEdit) return undefined;
 
@@ -329,6 +334,7 @@ export default function AdminDashboard() {
     );
   }, [authState, canEdit]);
 
+  // Inquiry list eka Firebase changes ekka real time update wenawa.
   useEffect(() => {
     if (authState !== "ready" || !canEdit) return undefined;
 
@@ -350,14 +356,14 @@ export default function AdminDashboard() {
     );
   }, [authState, canEdit]);
 
-  // Auto-hide the toast message
+  // Toast message eka tikak welawakin passe ain karanawa.
   useEffect(() => {
     if (!notice) return undefined;
     const timer = setTimeout(() => setNotice(""), 4500);
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Close the product drawer with the Escape key
+  // Escape key eka gahuwama product drawer eka close karanawa.
   useEffect(() => {
     if (!editorOpen) return undefined;
     const onKey = (event) => {
@@ -367,6 +373,7 @@ export default function AdminDashboard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [editorOpen]);
 
+  // Dashboard KPIs, category counts saha stock summary eka calculate karanawa.
   const stats = useMemo(() => {
     const count = { pending: 0, paid: 0, complete: 0 };
     let confirmedRevenue = 0;
@@ -397,6 +404,7 @@ export default function AdminDashboard() {
     return { count, confirmedRevenue, pendingValue, quoteRequired, byCategory, totalStockUnits, outOfStock, lowStock };
   }, [inquiries, products]);
 
+  // Pending/paid inquiries walin dashboard eke urgent tika thoragannawa.
   const attention = useMemo(
     () =>
       inquiries
@@ -405,6 +413,7 @@ export default function AdminDashboard() {
     [inquiries],
   );
 
+  // Search text saha status filter dekama apply karala inquiries pennanawa.
   const filteredInquiries = useMemo(() => {
     const query = inquiryQuery.trim().toLowerCase();
     return inquiries.filter((inquiry) => {
@@ -425,6 +434,7 @@ export default function AdminDashboard() {
     });
   }, [inquiries, inquiryQuery, inquiryFilter]);
 
+  // Product catalogue eka search saha category anuwa filter karanawa.
   const filteredProducts = useMemo(() => {
     const query = productQuery.trim().toLowerCase();
     return products.filter((product) => {
@@ -438,6 +448,7 @@ export default function AdminDashboard() {
     });
   }, [products, productQuery, categoryFilter]);
 
+  // Inventory tab eke search ekata match wena products witharak pennanawa.
   const filteredInventoryProducts = useMemo(() => {
     const query = inventoryQuery.trim().toLowerCase();
     return products.filter((product) =>
@@ -445,6 +456,7 @@ export default function AdminDashboard() {
     );
   }, [products, inventoryQuery]);
 
+  // Admin login credentials Firebase Auth ekata yawana handler eka.
   async function handleLogin(event) {
     event.preventDefault();
     setAuthMessage("");
@@ -465,6 +477,7 @@ export default function AdminDashboard() {
     }
   }
 
+  // Aluth product ekak add karanna blank editor eka arinawa.
   function startNewProduct() {
     setActiveTab("products");
     setEditingProduct(null);
@@ -473,6 +486,7 @@ export default function AdminDashboard() {
     setNotice("");
   }
 
+  // Thoragaththa product eke values editor form ekata load karanawa.
   function startEditing(product) {
     setActiveTab("products");
     setEditingProduct(product);
@@ -490,12 +504,14 @@ export default function AdminDashboard() {
     setNotice("");
   }
 
+  // Product editor eka close karala form eka reset karanawa.
   function cancelEditing() {
     setEditingProduct(null);
     setForm(emptyForm);
     setEditorOpen(false);
   }
 
+  // Product form validate karala Firestore eke add/update karanawa.
   async function handleSaveProduct(event) {
     event.preventDefault();
     setSaving(true);
@@ -546,6 +562,7 @@ export default function AdminDashboard() {
     }
   }
 
+  // Super admin confirmation passe product eka delete karanawa.
   async function handleDeleteProduct(product) {
     if (!window.confirm(`Delete “${product.name}”? This cannot be undone.`)) return;
 
@@ -559,6 +576,7 @@ export default function AdminDashboard() {
     }
   }
 
+  // Catalogue eka empty nam starter products tika batch ekakin import karanawa.
   async function importCurrentProducts() {
     setImporting(true);
     setNotice("");
@@ -589,6 +607,7 @@ export default function AdminDashboard() {
     }
   }
 
+  // Inventory tab eken aluth stock ganana validate karala save karanawa.
   async function handleStockUpdate(product) {
     const rawQuantity = stockDrafts[product.id] ?? String(productStock(product));
     const quantity = Number(rawQuantity);
@@ -614,6 +633,7 @@ export default function AdminDashboard() {
     }
   }
 
+  // Inquiry status eka allowed next stage ekata advance karanawa.
   async function handleInquiryStatusUpdate(inquiry, nextStatus) {
     setUpdatingInquiryId(inquiry.id);
     setInquiriesError("");
@@ -632,12 +652,14 @@ export default function AdminDashboard() {
     }
   }
 
+  // Admin sign out unama dashboard state eka initial tab ekata reset karanawa.
   async function handleSignOut() {
     await signOut(auth);
     setNotice("");
     setActiveTab("overview");
   }
 
+  // Access check eka complete wena thuru loading screen eka pennanawa.
   if (authState === "loading" || authState === "checking") {
     return (
       <div className="admin-page">
@@ -651,6 +673,7 @@ export default function AdminDashboard() {
     );
   }
 
+  // Role eka balaporoththu wena admin roles walin ekak nathnam sign-in page eka pennanawa.
   if (authState !== "ready" || !user) {
     return (
       <div className="admin-page">
@@ -692,7 +715,7 @@ export default function AdminDashboard() {
   return (
     <div className="admin-page">
       <div className="adm">
-        {/* Sidebar */}
+        {/* Admin section select karana sidebar eka. */}
         <aside className="adm-side">
           <div className="adm-side__brand">
             <img src="/yakkalamulla-tea-mark.png" alt="" />
@@ -748,7 +771,7 @@ export default function AdminDashboard() {
           </div>
         </aside>
 
-        {/* Main */}
+        {/* Tab ekata adala dashboard content eka. */}
         <div className="adm-main">
           <header className="adm-top">
             <div>
@@ -762,7 +785,7 @@ export default function AdminDashboard() {
             </Link>
           </header>
 
-          {/* ---------- OVERVIEW ---------- */}
+          {/* Overview: orders, income saha catalogue summary. */}
           {activeTab === "overview" && (
             <div className="adm-view">
               {(inquiriesError || productsError) && (
@@ -892,7 +915,7 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* ---------- INQUIRIES ---------- */}
+          {/* Inquiries: search, status filter saha inquiry actions. */}
           {activeTab === "inquiries" && (
             <div className="adm-view">
               {inquiriesError && <p className="adm-alert" role="alert">{inquiriesError}</p>}
@@ -944,7 +967,7 @@ export default function AdminDashboard() {
           )}
 
 
-          {/* ---------- INVENTORY ---------- */}
+          {/* Inventory: stock levels balala quantity update karana kotasa. */}
           {activeTab === "inventory" && (
             <div className="adm-view">
               {productsError && <p className="adm-alert" role="alert">{productsError}</p>}
@@ -1051,7 +1074,7 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* ---------- PRODUCTS ---------- */}
+          {/* Products: catalogue filter karala products manage karana kotasa. */}
           {activeTab === "products" && (
             <div className="adm-view">
               {productsError && <p className="adm-alert" role="alert">{productsError}</p>}
@@ -1148,7 +1171,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Product editor drawer */}
+      {/* Product add/edit form eka side drawer ekaka open karanawa. */}
       {editorOpen && (
         <div className="adm-drawer-wrap">
           <button className="adm-drawer-overlay" type="button" aria-label="Close editor" onClick={cancelEditing} />
@@ -1216,7 +1239,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Toast */}
+      {/* Userta action result eka toast widihata pennanawa. */}
       {notice && (
         <div className="adm-toast" role="status">
           <span>{notice}</span>

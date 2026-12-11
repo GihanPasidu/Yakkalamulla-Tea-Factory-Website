@@ -7,6 +7,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import CustomerAccountLink from "./customer-account-link";
 import "./globals.css";
 
+// Site-wide font variables; CSS eke shared typography walata use wenawa.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -37,11 +38,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>
-        {/* Header */}
+        {/* Site eke siyalu pages walata common header eka. */}
         <header className="site-header">
           <div className="site-header__inner">
 
-            {/* Brand Logo */}
+            {/* Home page ekata link wena factory logo saha nama. */}
             <Link
               className="brand"
               href="/"
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
               </span>
             </Link>
 
-            {/* Desktop Navigation */}
+            {/* Desktop screen walata main navigation links. */}
             <nav className="desktop-nav" aria-label="Main navigation">
               <Link href="/our-teas">
                 <b>Our teas</b>
@@ -79,7 +80,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 
             <CustomerAccountLink />
 
-            {/* Mobile Navigation */}
+            {/* Chuti screen walata expand karana navigation menu eka. */}
             <details className="mobile-nav">
               <summary>Menu</summary>
 
@@ -94,15 +95,15 @@ export default function RootLayout({ children }: RootLayoutProps) {
           </div>
         </header>
 
-        {/* Main Page Content */}
+        {/* Current route eke page content eka me thanata render wenawa. */}
         <main>
           {children}
         </main>
 
-        {/* Footer */}
+        {/* Siyalu pages walata common footer details. */}
         <footer className="site-footer">
 
-          {/* Footer Logo */}
+          {/* Footer eke home link saha factory logo eka. */}
           <Link
             className="brand brand--footer"
             href="/"

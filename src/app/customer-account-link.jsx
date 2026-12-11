@@ -6,8 +6,10 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function CustomerAccountLink() {
+  // Firebase auth state anuwa account link eke label/avatar eka pennanawa.
   const [user, setUser] = useState(null);
 
+  // Login state maru unama link eka real-time update karanawa.
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   const label = user ? "My account" : "Sign in";

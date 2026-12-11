@@ -24,6 +24,7 @@ import "./account.css";
 
 const ORDER_STATUSES = ["pending", "paid", "complete"];
 
+// Inquiry status ekata pennana nama saha progress eke steps me lists walin control wenawa.
 const STATUS_LABELS = {
   pending: "Pending",
   paid: "Paid",
@@ -63,7 +64,7 @@ function authErrorMessage(error) {
 
 function ProgressTracker({ status }) {
   const currentIndex = PROGRESS_STEPS.findIndex((step) => step.key === status);
-  // A step is "done" once the inquiry has reached it; the next step is the one we are waiting on.
+  // Danata thiyena status eka complete; eeta passe step eka balagena inna step eka.
   const doneCount = Math.max(currentIndex, 0) + 1;
 
   return (
@@ -82,6 +83,7 @@ function ProgressTracker({ status }) {
 }
 
 export default function AccountPage() {
+  // Login, profile, inquiry saha page eke form states.
   const router = useRouter();
   const [mode, setMode] = useState("login");
   const [user, setUser] = useState(null);
@@ -96,18 +98,21 @@ export default function AccountPage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [filter, setFilter] = useState("all");
 
+  // URL eken register mode eka illala thiyenawanam form eka e mode eken open karanawa.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mode") === "register") {
       setMode("register");
     }
   }, []);
 
+  // Firebase login state eka wenas unama page state eka update karanawa.
   useEffect(() => onAuthStateChanged(auth, (firebaseUser) => {
     setUser(firebaseUser);
     setAuthLoading(false);
     setFormError("");
   }), []);
 
+  // Login wela inna userge profile eka live update widihata load karanawa.
   useEffect(() => {
     if (!user) {
       setProfile(null);
@@ -129,6 +134,7 @@ export default function AccountPage() {
     );
   }, [user]);
 
+  // Userge wholesale inquiries load karala newest eka issarahata sort karanawa.
   useEffect(() => {
     if (!user) {
       setOrders([]);
@@ -154,6 +160,7 @@ export default function AccountPage() {
     );
   }, [user]);
 
+  // Dashboard eke inquiry ganan saha priced value calculate karanawa.
   const stats = useMemo(() => {
     const counts = { pending: 0, paid: 0, complete: 0 };
     let total = 0;
@@ -164,6 +171,7 @@ export default function AccountPage() {
     return { counts, total, all: orders.length };
   }, [orders]);
 
+  // Inquiry history eken user wadiyenma illapu teas 3 hoyanawa.
   const favourites = useMemo(() => {
     const totals = new Map();
     orders.forEach((order) => {
@@ -176,6 +184,7 @@ export default function AccountPage() {
     return [...totals.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 3);
   }, [orders]);
 
+  // Login form data Firebase Auth ekata yawana handler eka.
   async function handleLogin(event) {
     event.preventDefault();
     setFormError("");
@@ -193,6 +202,7 @@ export default function AccountPage() {
     }
   }
 
+  // Account eka hadala customer profile eka Firestore eke save karanawa.
   async function handleRegister(event) {
     event.preventDefault();
     setFormError("");
@@ -228,6 +238,7 @@ export default function AccountPage() {
     }
   }
 
+  // Profile eka hadanna bari una nam signed-in userta details complete karanna denawa.
   async function handleCompleteProfile(event) {
     event.preventDefault();
     setFormError("");
@@ -248,22 +259,26 @@ export default function AccountPage() {
     }
   }
 
+  // Sign out unama dashboard filters saha mode mulata reset karanawa.
   async function handleSignOut() {
     await signOut(auth);
     setMode("login");
     setFilter("all");
   }
 
+  // Auth check iwara wenakan temporary loading state eka pennanawa.
   if (authLoading) {
     return <main className="account-page"><div className="account-shell account-loading">Loading your account…</div></main>;
   }
 
+  // Signed-in userta inquiry dashboard eka pennanawa.
   if (user) {
     const displayName = profile?.name || user.displayName || user.email || "there";
     const firstName = displayName.split(" ")[0];
     const visibleOrders = filter === "all" ? orders : orders.filter((order) => order.status === filter);
     const latestOrder = orders[0];
 
+    // Signed-out userta login/register forms dekama me panel eken pennanawa.
     return (
       <main className="account-page">
         <div className="account-shell dash">

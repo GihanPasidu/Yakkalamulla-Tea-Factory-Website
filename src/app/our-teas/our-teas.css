@@ -5,7 +5,7 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* HERO SECTION */
+/* Tea collection page eke hero image saha headline. */
 
 .teas-hero {
   min-height: 430px;
@@ -65,7 +65,7 @@
   color: #f1eee6;
 }
 
-/* INTRO */
+/* Collection introduction saha wholesale link. */
 
 .teas-intro {
   max-width: 760px;
@@ -98,7 +98,7 @@
   font-weight: 700;
 }
 
-/* SEARCH */
+/* Product name/category search input eka. */
 
 .tea-search-section {
   max-width: 650px;
@@ -123,7 +123,7 @@
   box-shadow: 0 0 0 3px rgba(96, 123, 85, 0.12);
 }
 
-/* FILTERS */
+/* Tea category select karana buttons. */
 
 .tea-filters {
   display: flex;
@@ -151,7 +151,7 @@
   color: #fff;
 }
 
-/* PRODUCT GRID */
+/* Product cards grid saha empty/loading area. */
 
 .tea-products {
   width: min(1180px, calc(100% - 40px));
@@ -197,7 +197,7 @@
   box-shadow: 0 12px 30px rgba(38, 61, 45, 0.1);
 }
 
-/* PRODUCT IMAGES */
+/* Product image saha category badge. */
 
 .tea-product-image {
   width: 100%;
@@ -230,7 +230,7 @@
   border-radius: 20px;
 }
 
-/* PRODUCT DETAILS */
+/* Product name, price, rating saha stock details. */
 
 .tea-product-details {
   padding: 22px;
@@ -386,7 +386,7 @@
   border: 0;
 }
 
-/* BUTTONS */
+/* Product action buttons saha details open karana control. */
 
 .tea-product-actions {
   display: flex;
@@ -423,7 +423,7 @@
   color: #687368;
 }
 
-/* MODAL BACKGROUND */
+/* Product details modal eka cover karana overlay. */
 
 .tea-modal-overlay {
   position: fixed;
@@ -438,7 +438,7 @@
   overscroll-behavior: contain;
 }
 
-/* MODAL */
+/* Selected tea eke details saha rating modal eka. */
 
 .tea-modal {
   position: relative;
@@ -513,7 +513,7 @@
   margin-bottom: 22px;
 }
 
-/* RESPONSIVE */
+/* Tablet/mobile screen sizes walata layout adjust karanawa. */
 
 @media (max-width: 900px) {
   .tea-products {
@@ -618,7 +618,7 @@
 }
 
 
-/* ---------- Product stock status ---------- */
+/* ---------- Product stock availability labels ---------- */
 .tea-stock-status {
   display: inline-flex;
   width: fit-content;

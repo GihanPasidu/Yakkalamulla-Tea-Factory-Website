@@ -1,3 +1,4 @@
+// Admin dashboard eke first import ekata yodaganna starter product data.
 export const teaProductSeeds = [
   {
     id: "premium-ceylon-black-tea",
@@ -81,4 +82,5 @@ export const teaProductSeeds = [
   },
 ];
 
+// Catalogue saha admin forms dekama share karana category list eka.
 export const teaCategories = ["Black Tea", "Green Tea", "Special Tea", "Tea Dust", "Wholesale"];

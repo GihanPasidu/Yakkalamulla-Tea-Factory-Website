@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* Next.js project-specific options danna puluwan thanak. */
 };
 
 export default nextConfig;

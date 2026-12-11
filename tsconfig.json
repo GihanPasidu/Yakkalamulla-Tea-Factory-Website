@@ -1,4 +1,5 @@
 {
+  // Project compile/type-check settings.
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -22,6 +23,7 @@
       "@/*": ["./src/*"]
     }
   },
+  // Type-check karana source files saha Next.js generated types.
   "include": [
     "next-env.d.ts",
     "**/*.ts",
@@ -30,5 +32,6 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
+  // Dependency packages project type-check eken ain karanawa.
   "exclude": ["node_modules"]
 }

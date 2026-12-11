@@ -1,3 +1,4 @@
+/* Account page, login/signup cards saha shared layout styles. */
 .account-page {
   min-height: 70vh;
   padding: 68px 24px 100px;
@@ -144,6 +145,7 @@
   font-size: 12px;
 }
 
+/* Dashboard headings saha saved profile details layout. */
 .account-heading,
 .account-section-heading,
 .account-order__header {
@@ -228,6 +230,7 @@
   font-size: 12px;
 }
 
+/* Inquiry history cards, status labels saha line item details. */
 .account-order-group {
   margin-top: 25px;
 }
@@ -357,6 +360,7 @@
   white-space: pre-wrap;
 }
 
+/* Errors saha status messages userta pennana alert style eka. */
 .account-alert {
   margin: 18px 0 0;
   border: 1px solid rgba(155, 75, 50, .25);
@@ -366,6 +370,7 @@
   font-size: 12px;
 }
 
+/* Phone screen waladi account headings saha cards compact karanawa. */
 @media (max-width: 640px) {
   .account-page {
     padding: 45px 18px 70px;
@@ -434,9 +439,7 @@
   }
 }
 
-/* ============================================
-   Customer dashboard
-   ============================================ */
+/* Customer dashboard stats saha inquiry progress display. */
 
 .account-shell.dash {
   width: min(100%, 1120px);
@@ -514,6 +517,7 @@
   line-height: 1.2;
 }
 
+/* Inquiry progress indicator saha latest inquiry summary. */
 .dash-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -622,6 +626,7 @@
   font-size: 13px;
 }
 
+/* Inquiry history status filters. */
 .dash-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -665,6 +670,7 @@
   background: rgba(255, 255, 255, .18);
 }
 
+/* Inquiry history details expand/collapse karana UI eka. */
 .dash-order {
   margin-bottom: 10px;
   border: 1px solid var(--line);
@@ -728,6 +734,7 @@
   padding: 4px 18px 18px;
 }
 
+/* Dashboard side panel eke quick actions saha favourites. */
 .dash-actions {
   display: grid;
   gap: 8px;

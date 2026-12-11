@@ -17,6 +17,7 @@ import { auth, db } from "@/lib/firebase";
 
 const RATING_LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
 
+// Review date eka visitorslata kiyawanna lesi format ekakata harawanawa.
 function formatReviewDate(timestamp) {
   if (!timestamp?.toDate) return "Just now";
   return timestamp.toDate().toLocaleDateString("en-LK", {
@@ -37,6 +38,7 @@ function ReviewStars({ rating }) {
 }
 
 export default function ReviewSection() {
+  // Login user, reviews list saha review form eke state tika.
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [reviews, setReviews] = useState([]);
@@ -50,11 +52,13 @@ export default function ReviewSection() {
   const [formError, setFormError] = useState("");
   const [formMessage, setFormMessage] = useState("");
 
+  // Login status balala sign-in prompt eka hari review form eka hari pennanawa.
   useEffect(() => onAuthStateChanged(auth, (firebaseUser) => {
     setUser(firebaseUser);
     setAuthLoading(false);
   }), []);
 
+  // Aluthma customer reviews 12 live widihata load karanawa.
   useEffect(() => {
     const reviewsQuery = query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(12));
     return onSnapshot(
@@ -71,6 +75,7 @@ export default function ReviewSection() {
     );
   }, []);
 
+  // Signed-in customerge review eka load karala edit karanna form eka ready karanawa.
   useEffect(() => {
     if (!user) {
       setOwnReview(null);
@@ -94,12 +99,14 @@ export default function ReviewSection() {
     );
   }, [user]);
 
+  // Firestore eke thiyena review values form state ekata set karanawa.
   useEffect(() => {
     if (ownReviewLoading) return;
     setRating(ownReview?.rating || 0);
     setFeedback(ownReview?.feedback || "");
   }, [ownReview, ownReviewLoading]);
 
+  // Rating saha feedback validate karala customer review eka save/update karanawa.
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
@@ -133,11 +140,13 @@ export default function ReviewSection() {
     }
   }
 
+  // Own review eka duplicate nokara newest review order ekata list karanawa.
   const visibleReviews = reviews
     .filter((review) => review.id !== user?.uid)
     .concat(ownReview ? [{ id: user.uid, ...ownReview }] : [])
     .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 
+  // Review form saha public review list eka me section eke render wenawa.
   return (
     <section className="story-reviews" aria-labelledby="story-reviews-title">
       <div className="story-reviews__inner">

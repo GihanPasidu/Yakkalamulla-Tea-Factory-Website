@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     "Meet Yakkalamulla Tea Factory, see how Ceylon tea goes from leaf to cup, and learn how to brew and buy our teas.",
 };
 
-// Edit the text in these lists to update the page.
+// Page eke quick facts, process steps, tea details saha FAQ text me lists walin edit karanna.
 const quickFacts = [
   { label: "Where", value: "Yakkalamulla, Galle District" },
   { label: "Origin", value: "Ceylon tea, Sri Lanka" },
@@ -101,8 +101,10 @@ const faqs = [
 ];
 
 export default function OurStoryPage() {
+  // Me page eka story, tea process, wholesale details saha reviews sections walin hadila thiyenawa.
   return (
     <div className="our-story-page">
+      {/* Story page hero saha tea range ekata yomu wena link eka. */}
       <section className="story-hero" aria-labelledby="story-hero-title">
         <div className="story-hero__image" role="img" aria-label="Tea growing in the Sri Lankan highlands" />
         <div className="story-hero__shade" />
@@ -117,6 +119,7 @@ export default function OurStoryPage() {
         <span className="story-hero__caption">A little closer to the leaf</span>
       </section>
 
+      {/* Factory/location details ekama glance ekakin pennanawa. */}
       <section className="story-facts" aria-label="Yakkalamulla at a glance">
         <dl className="story-facts__grid section-wrap">
           {quickFacts.map((fact) => (
@@ -148,6 +151,7 @@ export default function OurStoryPage() {
         </div>
       </section>
 
+      {/* Tea leaf process steps tika list ekak widihata pennanawa. */}
       <section className="story-process" aria-labelledby="story-process-title">
         <div className="section-wrap">
           <div className="story-process__heading">
@@ -169,6 +173,7 @@ export default function OurStoryPage() {
         </div>
       </section>
 
+      {/* Factory values saha ewa guide wena principles. */}
       <section className="story-values" aria-labelledby="story-values-title">
         <div className="section-wrap">
           <p className="eyebrow eyebrow--light">What guides us</p>
@@ -193,6 +198,7 @@ export default function OurStoryPage() {
         </div>
       </section>
 
+      {/* Tea category details saha brew tips. */}
       <section className="story-range" aria-labelledby="story-range-title">
         <div className="section-wrap">
           <div className="story-range__heading">
@@ -215,6 +221,7 @@ export default function OurStoryPage() {
         </div>
       </section>
 
+      {/* Wholesale buyer kenek inquiry ekak arambha karana details. */}
       <section className="story-wholesale" aria-labelledby="story-wholesale-title">
         <div className="section-wrap story-wholesale__inner">
           <div>
@@ -238,6 +245,7 @@ export default function OurStoryPage() {
         </div>
       </section>
 
+      {/* Common questions tika open/close karanna puluwan widihata. */}
       <section className="story-faq" aria-labelledby="story-faq-title">
         <div className="section-wrap story-faq__inner">
           <div>

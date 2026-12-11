@@ -15,12 +15,14 @@ import { auth, db } from "@/lib/firebase";
 import { teaCategories } from "@/lib/tea-products";
 import "./our-teas.css";
 
+// Stock value eka valid integer ekak nathnam product eka available naha kiyala ganan karanawa.
 const productStock = (product) =>
   Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
     ? product.stockQuantity
     : 0;
 
 function TeaRating({ product, summary, user, authLoading, saving, busy, onRate, location }) {
+  // Product eke average rating saha me customerge rating control eka.
   const [hoveredRating, setHoveredRating] = useState(0);
   const average = summary?.count ? summary.average : product.rating;
   const ownRating = summary?.ownRating || 0;
@@ -83,6 +85,7 @@ function TeaRating({ product, summary, user, authLoading, saving, busy, onRate, 
 }
 
 export default function OurTeasPage() {
+  // Catalogue, login, ratings saha product details modal eke state tika.
   const [products, setProducts] = useState([]);
   const [productsState, setProductsState] = useState("loading");
   const [user, setUser] = useState(null);
@@ -91,6 +94,7 @@ export default function OurTeasPage() {
   const [ratingErrors, setRatingErrors] = useState({});
   const [savingRatingId, setSavingRatingId] = useState("");
 
+  // Firestore catalogue changes awoth product cards live update wenawa.
   useEffect(() => {
     return onSnapshot(
       collection(db, "products"),
@@ -105,11 +109,13 @@ export default function OurTeasPage() {
     );
   }, []);
 
+  // Rating action eka login userta witharak available wenna auth check karanawa.
   useEffect(() => onAuthStateChanged(auth, (firebaseUser) => {
     setUser(firebaseUser);
     setAuthLoading(false);
   }), []);
 
+  // Visible products walata customer ratings listen karala average ganan karanawa.
   useEffect(() => {
     if (!products.length) return undefined;
 
@@ -152,6 +158,7 @@ export default function OurTeasPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  // Customerge rating eka product rating subcollection eke save/update karanawa.
   async function handleRate(product, rating) {
     if (!user || savingRatingId) return;
 
@@ -176,9 +183,11 @@ export default function OurTeasPage() {
     }
   }
 
+  // Public tea filters walin wholesale category eka ain karanawa.
   const teaOnlyCategories = teaCategories.filter((category) => category !== "Wholesale");
   const categories = ["All", ...teaOnlyCategories];
 
+  // Search text saha selected category dekama match wena products thoragannawa.
   const filteredProducts = products.filter((product) => {
     if (product.category === "Wholesale") return false;
     const matchesSearch =
@@ -192,10 +201,11 @@ export default function OurTeasPage() {
     return matchesSearch && matchesCategory;
   });
 
+  // Tea landing page, live catalogue saha selected product modal eka render karanawa.
   return (
     <main className="our-teas-page">
 
-      {/* HERO */}
+      {/* Tea collection page eke hero image saha headline. */}
       <section className="teas-hero">
         <div className="teas-hero-overlay">
           <div className="teas-hero-content">
@@ -214,7 +224,7 @@ export default function OurTeasPage() {
         </div>
       </section>
 
-      {/* INTRO */}
+      {/* Collection introduction saha wholesale link. */}
       <section className="teas-intro">
         <p className="teas-label">PURE CEYLON TEA</p>
         <h2>Find Your Perfect Cup</h2>
@@ -229,7 +239,7 @@ export default function OurTeasPage() {
         </Link>
       </section>
 
-      {/* SEARCH */}
+      {/* Product name/category search input eka. */}
       <section className="tea-search-section">
         <input
           type="search"
@@ -240,7 +250,7 @@ export default function OurTeasPage() {
         />
       </section>
 
-      {/* FILTERS */}
+      {/* Tea category select karana buttons. */}
       <section className="tea-filters">
         {categories.map((category) => (
           <button
@@ -256,7 +266,7 @@ export default function OurTeasPage() {
         ))}
       </section>
 
-      {/* PRODUCT GRID */}
+      {/* Live product cards, loading/error saha empty state. */}
       <section className="tea-products">
         {productsState === "loading" ? (
           <div className="empty-cart" role="status">
@@ -339,7 +349,7 @@ export default function OurTeasPage() {
         )}
       </section>
 
-      {/* PRODUCT DETAILS MODAL */}
+      {/* Thoragaththa tea eke full details pennana modal eka. */}
       {selectedProduct && (
         <div
           className="tea-modal-overlay"

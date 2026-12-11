@@ -1,6 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Git ekata commit nokarana generated/local files me list eken exclude karanawa.
 
-# dependencies
+# Install karapu package dependencies.
 /node_modules
 /.pnp
 .pnp.*
@@ -10,32 +10,32 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# Test coverage output.
 /coverage
 
-# next.js
+# Next.js build saha export output.
 /.next/
 /out/
 
-# production
+# Production build output.
 /build
 
-# misc
+# Operating system files saha certificates.
 .DS_Store
 *.pem
 
-# debug
+# Package manager debug logs.
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Environment variables athulath files.
 .env*
 
-# vercel
+# Vercel deployment cache/output.
 .vercel
 
-# typescript
+# TypeScript generated build info saha Next.js type declarations.
 *.tsbuildinfo
 next-env.d.ts

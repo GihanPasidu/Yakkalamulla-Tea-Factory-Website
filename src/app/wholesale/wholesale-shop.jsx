@@ -8,6 +8,7 @@ import { auth, db } from "@/lib/firebase";
 
 const CART_STORAGE_KEY = "yakkalamulla-wholesale-cart";
 
+// Missing/invalid stock value ekak stock nathi widihata treat karanawa.
 const productStock = (product) =>
   Number.isInteger(product.stockQuantity) && product.stockQuantity >= 0
     ? product.stockQuantity
@@ -28,6 +29,7 @@ function escapeHtml(value) {
 }
 
 function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotalLabel, quoteItems, inquiryId }) {
+  // User-entered values escape karala printable inquiry document eka hadanawa.
   const rows = cartProducts.map((product) => `
     <tr>
       <td>${escapeHtml(product.name)}</td>
@@ -103,6 +105,7 @@ function createInquiryDocument({ contact, cartProducts, generatedAt, pricedTotal
 }
 
 export default function WholesaleShop() {
+  // Product list, cart, signed-in customer saha submit state tika.
   const [products, setProducts] = useState([]);
   const [productsState, setProductsState] = useState("loading");
   const [cartItems, setCartItems] = useState([]);
@@ -117,11 +120,13 @@ export default function WholesaleShop() {
   const [submitting, setSubmitting] = useState(false);
   const [submittedPdfData, setSubmittedPdfData] = useState(null);
 
+  // User login/logout unama inquiry submit karanna puluwanda kiyala update wenawa.
   useEffect(() => onAuthStateChanged(auth, (user) => {
     setAuthUser(user);
     setAuthLoading(false);
   }), []);
 
+  // Signed-in customerge contact details inquiry form ekata load karanawa.
   useEffect(() => {
     if (!authUser) {
       setCustomerProfile(null);
@@ -143,6 +148,7 @@ export default function WholesaleShop() {
     );
   }, [authUser]);
 
+  // Product catalogue eka Firestore eken live load karanawa.
   useEffect(() => {
     return onSnapshot(
       collection(db, "products"),
@@ -157,6 +163,7 @@ export default function WholesaleShop() {
     );
   }, []);
 
+  // Browser eke kalin save karapu cart eka page load eke restore karanawa.
   useEffect(() => {
     try {
       const savedItems = JSON.parse(window.localStorage.getItem(CART_STORAGE_KEY) || "[]");
@@ -169,11 +176,13 @@ export default function WholesaleShop() {
     setCartReady(true);
   }, []);
 
+  // Cart changes browser storage eke persist karanawa.
   useEffect(() => {
     if (!cartReady) return;
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems, cartReady]);
 
+  // Cart ID walin latest catalogue data hoyala cart summary ganan karanawa.
   const cartProducts = useMemo(
     () => cartItems
       .map((cartItem) => {
@@ -194,6 +203,7 @@ export default function WholesaleShop() {
   const quoteItems = cartProducts.filter((product) => product.price == null).length;
   const cartStockIssues = cartProducts.filter((product) => product.quantity > productStock(product));
 
+  // Stock limit eka passe yanna denne nathuwa product eka cart ekata add karanawa.
   function addToCart(product) {
     const availableStock = productStock(product);
     if (availableStock <= 0) return;
@@ -209,6 +219,7 @@ export default function WholesaleShop() {
     setFormError("");
   }
 
+  // Cart quantity eka wadi/adukarala zero unoth item eka remove karanawa.
   function changeQuantity(productId, amount) {
     const product = products.find((item) => item.id === productId);
     const availableStock = product ? productStock(product) : 0;
@@ -222,10 +233,12 @@ export default function WholesaleShop() {
       .filter((item) => item.quantity > 0));
   }
 
+  // Thoragaththa product eka cart eken ain karanawa.
   function removeFromCart(productId) {
     setCartItems((current) => current.filter((item) => item.id !== productId));
   }
 
+  // Inquiry saha stock reservations eka transaction ekakin ekama warata save karanawa.
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError("");
@@ -257,7 +270,7 @@ export default function WholesaleShop() {
       return;
     }
 
-    // Merge duplicate cart rows so each product is read and decremented exactly once.
+    // Same product rows thibunoth ekathu karala transaction eke ekaparak read/update karanawa.
     const requestedProductsById = new Map();
     cartProducts.forEach((product) => {
       const existing = requestedProductsById.get(product.id);
@@ -281,9 +294,8 @@ export default function WholesaleShop() {
 
     setSubmitting(true);
     try {
-      // The inquiry and all stock deductions are committed atomically. If stock
-      // changed in another customer's checkout, Firestore retries this transaction
-      // and the latest stock is checked again before anything is saved.
+      // Inquiry eka saha stock deduction eka atomic widihata commit wenawa.
+      // Anith customer kenek stock wenas karala nam Firestore retry karala latest ganana check karanawa.
       const reservation = await runTransaction(db, async (transaction) => {
         const productRefs = requestedProducts.map((product) => doc(db, "products", product.id));
         const productSnapshots = await Promise.all(
@@ -326,7 +338,7 @@ export default function WholesaleShop() {
         );
         const confirmedQuoteItems = confirmedProducts.filter((product) => product.price == null).length;
 
-        // All product reads happen before the writes, as required by Firestore transactions.
+        // Firestore transaction rule eka anuwa writes walata kalin product reads okkoma karanawa.
         confirmedProducts.forEach((product, index) => {
           transaction.update(productRefs[index], {
             stockQuantity: productStock(product) - product.quantity,
@@ -379,6 +391,7 @@ export default function WholesaleShop() {
     }
   }
 
+  // Saved inquiry data print window ekakin PDF widihata download karanna denawa.
   function handleDownloadPdf() {
     if (!submittedPdfData) return;
     const printWindow = window.open("", "_blank", "popup,width=920,height=760");
@@ -398,6 +411,7 @@ export default function WholesaleShop() {
     }, 250);
   }
 
+  // Product selection, cart, login prompt saha inquiry submit flow eka render karanawa.
   return (
     <div className="wholesale-page">
       <section className="wholesale-hero" aria-labelledby="wholesale-title">

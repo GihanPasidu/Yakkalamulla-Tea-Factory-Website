@@ -5,9 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  // eslint-config-next eke default ignore list eka me project ekata override karanawa.
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // Framework build output saha generated files lint nokaranna.
     ".next/**",
     "out/**",
     "build/**",

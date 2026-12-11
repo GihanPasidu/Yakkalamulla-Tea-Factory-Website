@@ -2,6 +2,7 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Login una user saha staff role eka verify karana helper functions.
     function signedIn() {
       return request.auth != null;
     }
@@ -27,6 +28,7 @@ service cloud.firestore {
       return isAdmin() || isSuperAdmin();
     }
 
+    // Admin dashboard eken save wena product fields saha data types validate karanawa.
     function validProduct(data) {
       return data.keys().hasAll([
           'name', 'category', 'price', 'rating', 'weight', 'image',
@@ -53,9 +55,8 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // A customer may only reduce stock as part of the same atomic transaction
-    // that creates their pending inquiry. The item must match the exact stock
-    // reduction and the current product details.
+    // Customer kenekta stock adu karanna puluwan pending inquiry ekath ekka atomic transaction ekaka witharai.
+    // Inquiry item eka adu karapu exact stock ganan saha current product details ekka match wenna one.
     function inquiryContainsReservedProduct(inquiryData, productId, quantity) {
       return inquiryData.items is list
         && inquiryData.items.hasAny([{
@@ -96,6 +97,7 @@ service cloud.firestore {
         );
     }
 
+    // Customer profile saha inquiry data walata required fields/limits check karanawa.
     function validCustomer(data) {
       return data.keys().hasAll(['name', 'email', 'phone', 'address', 'createdAt'])
         && data.keys().hasOnly(['name', 'email', 'phone', 'address', 'createdAt'])
@@ -148,6 +150,7 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
+    // Public review saha tea rating save wenakota user input validate karanawa.
     function validReview(data) {
       return data.keys().hasAll(['userId', 'authorName', 'rating', 'feedback', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['userId', 'authorName', 'rating', 'feedback', 'createdAt', 'updatedAt'])
@@ -175,6 +178,7 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // Reviews public read; create/update karanna puluwanne own account ekata witharai.
     match /reviews/{uid} {
       allow read: if true;
       allow create: if signedIn()
@@ -188,6 +192,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Product catalogue public; edits saha stock reservations role/transaction anuwa limit karanawa.
     match /products/{productId} {
       allow read: if true;
       allow create: if isSuperAdmin() && validProduct(request.resource.data);
@@ -212,19 +217,21 @@ service cloud.firestore {
       }
     }
 
-    // Staff roles are assigned by the project owner in the Firebase console.
-    // No signed-in user can grant themselves (or anyone else) a role here.
+    // Staff roles project owner Firebase Console eken assign karanawa.
+    // App eka haraha kisima signed-in user kenekta role ekak denna ba.
     match /staff/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
       allow create, update, delete: if false;
     }
 
+    // Customer kenekta own profile eka balanna saha create karanna witharai puluwan.
     match /customers/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid && validCustomer(request.resource.data);
       allow update, delete: if false;
     }
 
+    // Customer own inquiries balai; admin status eka allowed next step ekata update karai.
     match /inquiries/{inquiryId} {
       allow read: if canManageInquiries()
         || (signedIn() && resource.data.userId == request.auth.uid);

@@ -1,3 +1,4 @@
+/* Story page hero saha image intro layout. */
 .our-story-page {
   background: var(--paper-light);
 }
@@ -108,6 +109,7 @@
   margin-top: 5px;
 }
 
+/* Factory values saha company principles section. */
 .story-values {
   padding: 100px 0 112px;
   background: var(--pine);
@@ -150,6 +152,7 @@
   line-height: 1.8;
 }
 
+/* Review form, rating stars saha customer review list. */
 .story-reviews {
   padding: 100px 0 108px;
   background: #f4f0e7;
@@ -629,9 +632,7 @@
   }
 }
 
-/* ============================================
-   Quick facts
-   ============================================ */
+/* Page eke Yakkalamulla quick facts section eka. */
 
 .story-facts {
   border-bottom: 1px solid var(--line);
@@ -671,9 +672,7 @@
   line-height: 1.3;
 }
 
-/* ============================================
-   Leaf to cup
-   ============================================ */
+/* Tea processing steps: leaf idan cup ekata. */
 
 .story-process {
   padding: 104px 0 112px;
@@ -752,9 +751,7 @@
   line-height: 1.8;
 }
 
-/* ============================================
-   Range and brewing
-   ============================================ */
+/* Tea categories saha brew karana tips. */
 
 .story-range {
   padding: 104px 0 112px;
@@ -830,9 +827,7 @@
   text-transform: uppercase;
 }
 
-/* ============================================
-   Wholesale band
-   ============================================ */
+/* Wholesale buyers lata inquiry path eka. */
 
 .story-wholesale {
   padding: 96px 0;
@@ -909,9 +904,7 @@
   background: #28513e;
 }
 
-/* ============================================
-   FAQ
-   ============================================ */
+/* Frequently asked questions accordion eka. */
 
 .story-faq {
   padding: 104px 0 112px;
@@ -972,9 +965,7 @@
   line-height: 1.85;
 }
 
-/* ============================================
-   Responsive
-   ============================================ */
+/* Story page eke tablet/mobile responsive rules. */
 
 @media (max-width: 1000px) {
   .story-range__grid {

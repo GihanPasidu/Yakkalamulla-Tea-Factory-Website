@@ -2,8 +2,7 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-// Firebase web configuration from the Yakkalamulla Tea Factory project.
-// These values identify the app; Firestore rules still control data access.
+// Firebase web app eka identify karana config eka; data access Firestore rules walin control wenawa.
 const firebaseConfig = {
   apiKey: "AIzaSyBiQurSLso3APgBZ04pHXF_l0JlC9D1H5w",
   authDomain: "yakkalamulla-tea-factory.firebaseapp.com",
@@ -14,6 +13,7 @@ const firebaseConfig = {
   measurementId: "G-38Z3GJPS9Y",
 };
 
+// Dev reload ekedi duplicate Firebase app initialize wena eka nawathwanawa.
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);

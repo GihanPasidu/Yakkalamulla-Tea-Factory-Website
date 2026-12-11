@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Site-wide colors saha Tailwind theme tokens me root variables walin set wenawa. */
 :root {
   --paper: #f4f0e7;
   --paper-light: #fbf9f3;
@@ -23,6 +24,7 @@
   box-sizing: border-box;
 }
 
+/* Browser defaults, text colors saha basic focus styles. */
 html {
   scroll-behavior: smooth;
 }
@@ -57,6 +59,7 @@ summary:focus-visible {
   outline-offset: 4px;
 }
 
+/* Shared header, brand logo saha desktop/mobile navigation. */
 .site-header {
   position: relative;
   z-index: 5;
@@ -165,6 +168,7 @@ summary:focus-visible {
   display: none;
 }
 
+/* Home page hero image, overlay saha primary actions. */
 .hero {
   position: relative;
   min-height: min(740px, calc(100svh - 92px));
@@ -306,6 +310,7 @@ h3 {
   letter-spacing: 1px;
 }
 
+/* Home page intro strip saha company story section. */
 .origin-strip {
   min-height: 82px;
   display: flex;
@@ -392,6 +397,7 @@ h3 {
   font-size: 54px;
 }
 
+/* Homepage tea cards saha wholesale promotion. */
 .tea-section {
   padding: 108px 0 120px;
   background: #eae6db;
@@ -533,6 +539,7 @@ h3 {
   pointer-events: none;
 }
 
+/* Contact details saha shared footer. */
 .contact {
   display: grid;
   grid-template-columns: 1fr 0.8fr;
@@ -605,6 +612,7 @@ h3 {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Mid-size screens waladi nav saha main sections adjust karanawa. */
 @media (max-width: 860px) {
   .site-header__inner,
   .hero__content,
@@ -672,6 +680,7 @@ h3 {
   }
 }
 
+/* Phone layouts waladi navigation, cards saha footer eka compact karanawa. */
 @media (max-width: 640px) {
   .site-header__inner {
     width: calc(100% - 36px);
@@ -893,6 +902,7 @@ h3 {
   }
 }
 
+/* Podima screen walata spacing saha text sizes adu karanawa. */
 @media (max-width: 420px) {
   .site-header__inner {
     width: calc(100% - 28px);
@@ -1001,6 +1011,7 @@ h3 {
   }
 }
 
+/* User motion adu karanna illuwoth animations limit karanawa. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

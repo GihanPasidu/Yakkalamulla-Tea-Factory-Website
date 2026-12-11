@@ -1,8 +1,10 @@
 import Link from "next/link";
 
 export default function Home() {
+  // Home page eke hero, story intro, tea range, wholesale saha contact sections.
   return (
     <main id="home">
+      {/* Page eke mulinma pennana main hero section eka. */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero__image" role="img" aria-label="Loose tea leaves in round metal containers" />
         <div className="hero__shade" />
@@ -21,6 +23,7 @@ export default function Home() {
         <div className="hero__index" aria-hidden="true">01 / 03</div>
       </section>
 
+      {/* Factory eke origin saha approach eka short widihata pennanawa. */}
       <section className="origin-strip" aria-label="Our approach">
         <span>From Sri Lankan tea country</span>
         <span className="origin-strip__rule" />
@@ -29,6 +32,7 @@ export default function Home() {
         <span>Here for tea lovers and trade</span>
       </section>
 
+      {/* Factory story page ekata yana introduction section eka. */}
       <section className="story section-wrap" id="story">
         <div className="story__image" role="img" aria-label="Fresh tea leaves ready for processing">
           <span className="image-note">Yakkalamulla, Galle District</span>
@@ -44,6 +48,7 @@ export default function Home() {
         <span className="story__number" aria-hidden="true">01</span>
       </section>
 
+      {/* Home page eke main tea categories tika card widihata pennanawa. */}
       <section className="tea-section" id="teas">
         <div className="section-wrap">
           <div className="section-heading">
@@ -88,6 +93,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Wholesale buyers lata inquiry page ekata yomu karanawa. */}
       <section className="wholesale" id="wholesale">
         <div className="wholesale__ornament" aria-hidden="true">Y</div>
         <div className="wholesale__content">
@@ -99,6 +105,7 @@ export default function Home() {
         <div className="wholesale__image" role="img" aria-label="Tea being prepared for a wholesale customer" />
       </section>
 
+      {/* Contact details saha enquiry karanna ona aya sandaha info. */}
       <section className="contact section-wrap" id="contact">
         <div>
           <p className="eyebrow">The next cup starts here</p>

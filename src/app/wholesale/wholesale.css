@@ -1,3 +1,4 @@
+/* Wholesale landing hero saha product catalogue grid. */
 .wholesale-page {
   background: var(--paper-light);
 }
@@ -212,6 +213,7 @@
   color: #8e3829;
 }
 
+/* Inquiry cart items, quantities saha subtotal display. */
 .wholesale-cart-section {
   padding: 90px 0 100px;
   background: #eae6db;
@@ -356,6 +358,7 @@
   font-size: 11px;
 }
 
+/* Account prompt saha inquiry submit form. */
 .wholesale-inquiry-form {
   display: grid;
   gap: 16px;
@@ -486,6 +489,7 @@
   text-align: center;
 }
 
+/* Factory contact details saha next-page links. */
 .wholesale-contact {
   display: flex;
   align-items: center;
@@ -535,6 +539,7 @@
   }
 }
 
+/* Mobile screen waladi cart columns, forms saha product cards stack karanawa. */
 @media (max-width: 680px) {
   .wholesale-hero {
     grid-template-columns: 1fr;
@@ -696,7 +701,7 @@
 }
 
 
-/* ---------- Stock availability ---------- */
+/* ---------- Product stock status saha cart quantity warnings ---------- */
 .wholesale-stock-label {
   margin: -8px 0 14px;
   color: #28613d;

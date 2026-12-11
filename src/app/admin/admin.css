@@ -1,4 +1,4 @@
-/* Hide the public site header/footer on the admin screens */
+/* Admin page ekedi public site header/footer eka hide karanawa. */
 body:has(.admin-page) > .site-header,
 body:has(.admin-page) > .site-footer {
   display: none;
@@ -40,7 +40,7 @@ body:has(.admin-page) > .site-footer {
   flex: 0 0 auto;
 }
 
-/* ---------- Shared bits ---------- */
+/* ---------- Admin page walata common components ---------- */
 .adm-eyebrow {
   margin-bottom: 6px;
   color: var(--a-rust);
@@ -178,7 +178,7 @@ body:has(.admin-page) > .site-footer {
   font-size: 13px;
 }
 
-/* ---------- Sign in ---------- */
+/* ---------- Admin sign-in screen ---------- */
 .adm-auth-wrap {
   min-height: 100vh;
   display: grid;
@@ -247,7 +247,7 @@ body:has(.admin-page) > .site-footer {
   color: var(--a-pine);
 }
 
-/* ---------- Forms ---------- */
+/* ---------- Admin forms saha product editor fields ---------- */
 .adm-form {
   display: grid;
   gap: 16px;
@@ -310,7 +310,7 @@ body:has(.admin-page) > .site-footer {
   object-fit: cover;
 }
 
-/* ---------- App shell ---------- */
+/* ---------- Sidebar saha main dashboard layout ---------- */
 .adm {
   min-height: 100vh;
   display: grid;
@@ -501,7 +501,7 @@ body:has(.admin-page) > .site-footer {
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- KPIs ---------- */
+/* ---------- Overview eke key stats cards ---------- */
 .adm-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -578,7 +578,7 @@ body:has(.admin-page) > .site-footer {
   color: var(--a-gold);
 }
 
-/* ---------- Cards / overview grid ---------- */
+/* ---------- Overview cards saha dashboard grid ---------- */
 .adm-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
@@ -704,7 +704,7 @@ body:has(.admin-page) > .site-footer {
   background: var(--a-leaf);
 }
 
-/* ---------- Filters ---------- */
+/* ---------- Search saha filter controls ---------- */
 .adm-filters {
   display: flex;
   align-items: center;
@@ -800,7 +800,7 @@ body:has(.admin-page) > .site-footer {
   background: rgba(255, 253, 247, 0.2);
 }
 
-/* ---------- Inquiries ---------- */
+/* ---------- Customer inquiry cards saha status ---------- */
 .adm-stack {
   display: grid;
   gap: 12px;
@@ -942,7 +942,7 @@ body:has(.admin-page) > .site-footer {
   white-space: pre-wrap;
 }
 
-/* ---------- Products ---------- */
+/* ---------- Product catalogue cards saha actions ---------- */
 .adm-products {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -1053,7 +1053,7 @@ body:has(.admin-page) > .site-footer {
   min-height: 38px;
 }
 
-/* ---------- Drawer ---------- */
+/* ---------- Product add/edit side drawer ---------- */
 .adm-drawer-wrap {
   position: fixed;
   inset: 0;
@@ -1122,7 +1122,7 @@ body:has(.admin-page) > .site-footer {
   to { transform: none; opacity: 1; }
 }
 
-/* ---------- Toast ---------- */
+/* ---------- Action result toast message ---------- */
 .adm-toast {
   position: fixed;
   right: 22px;
@@ -1154,7 +1154,7 @@ body:has(.admin-page) > .site-footer {
   cursor: pointer;
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Chuti screen walata responsive layout ---------- */
 @media (max-width: 1180px) {
   .adm-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1341,7 +1341,7 @@ body:has(.admin-page) > .site-footer {
   }
 }
 
-/* ---------- Inventory management ---------- */
+/* ---------- Inventory summary, table saha stock status ---------- */
 .adm-inventory-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
